@@ -1,15 +1,1077 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <title>Title</title>
-        <link rel="stylesheet" href="styles.css" />
-        <script src="script.js"></script>
-    </head>
-    <body>
-        <h1 class="title">Hello World</h1>
-        <div id="mainDiv">Hello Div</div>
-        <br />
-        <button onclick="buttonClicked()">Click me</button>
-    </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FieldForce | Sales Employee Tracking & Fuel Cost Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-slate-900 text-white shadow-sm sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-lg">
+          FF
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">FieldForce Tracker</h1>
+          <p class="text-[11px] text-slate-400">8-Hr Shift, GPS Checkpoints &amp; Fuel Allowance Portal</p>
+        </div>
+      </div>
+
+      <div id="navUserControls" class="hidden flex items-center gap-3">
+        <span id="navRoleBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-amber-400"></span>
+        <span id="navUserName" class="text-xs sm:text-sm font-medium text-slate-200"></span>
+        <button onclick="logout()" class="text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-xl transition">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Status Notification Banner (Replaces alert) -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 left-5 sm:left-auto sm:w-96 z-50 rounded-2xl p-4 shadow-xl border text-sm font-medium transition-all"></div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== AUTH / DUAL LOGIN VIEW ==================== -->
+    <section id="authSection" class="max-w-lg mx-auto mt-2 sm:mt-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <!-- Role Switcher Tabs -->
+        <div class="grid grid-cols-2 bg-slate-100 p-1.5 gap-1.5 border-b border-slate-200">
+          <button id="tabEmployeeBtn" onclick="switchLoginTab('employee')" class="py-2.5 px-4 rounded-xl text-sm font-bold transition bg-white text-slate-900 shadow-sm">
+            Employee Login
+          </button>
+          <button id="tabAdminBtn" onclick="switchLoginTab('admin')" class="py-2.5 px-4 rounded-xl text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+            Admin Login
+          </button>
+        </div>
+
+        <!-- Employee Login Form -->
+        <form id="employeeLoginForm" onsubmit="handleEmployeeLogin(event)" class="p-6 space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Field Sales Sign In</h2>
+            <p class="text-xs text-slate-500 mt-1">Sign in to punch in your 8-hour shift and log field travel checkpoints.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Employee ID</label>
+            <input id="empLoginId" type="text" required placeholder="e.g., EMP-101" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+            <input id="empLoginName" type="text" required placeholder="e.g., Rahul Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Employee PIN / Passcode</label>
+            <input id="empLoginPin" type="password" required placeholder="Default demo PIN: 1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition shadow-sm">
+            Access Employee Portal
+          </button>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 flex items-center justify-between gap-2">
+            <span>Demo: <strong>EMP-101</strong> / PIN <strong>1234</strong></span>
+            <button type="button" onclick="fillEmployeeDemo()" class="text-amber-700 font-bold underline">Auto-fill</button>
+          </div>
+        </form>
+
+        <!-- Admin Login Form -->
+        <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="hidden p-6 space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Admin Console Sign In</h2>
+            <p class="text-xs text-slate-500 mt-1">Manage fuel rates, audit 8-hour shift compliance, and export daily CSV reports.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Username</label>
+            <input id="adminUsername" type="text" required placeholder="admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Password</label>
+            <input id="adminPassword" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm transition shadow-sm">
+            Access Admin Dashboard
+          </button>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 flex items-center justify-between gap-2">
+            <span>Demo: <strong>admin</strong> / <strong>admin123</strong></span>
+            <button type="button" onclick="fillAdminDemo()" class="text-slate-900 font-bold underline">Auto-fill</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Shareable Host Link Info Box -->
+      <div class="mt-4 bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold text-slate-800">Portal Host Link</p>
+          <p id="portalLinkText" class="text-xs text-slate-500 break-all mt-0.5"></p>
+        </div>
+        <button onclick="copyPortalLink()" class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+          Copy Link
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== EMPLOYEE PORTAL VIEW ==================== -->
+    <section id="employeeSection" class="hidden space-y-6">
+      <!-- Shift Status & Punch Controls Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="empStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+              <span id="empShiftBadge" class="text-xs font-bold uppercase tracking-wider text-slate-600">OFF DUTY</span>
+            </div>
+            <h2 id="empWelcomeHeading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Welcome</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Standard Shift Target: <strong>8.00 Hours</strong> • Current Fuel Rate: <strong id="empRateDisplay">₹3.50/km</strong></p>
+          </div>
+
+          <!-- Live 8-Hour Shift Timer -->
+          <div class="bg-slate-900 text-white rounded-2xl px-5 py-3.5 text-center sm:text-right">
+            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Active Shift Duration</p>
+            <p id="liveShiftTimer" class="text-2xl sm:text-3xl font-extrabold font-mono text-amber-400 mt-0.5">00:00:00</p>
+            <p id="eightHourProgressText" class="text-[11px] text-slate-300 mt-0.5">0% of 8.0 hr shift</p>
+          </div>
+        </div>
+
+        <!-- 8-Hour Progress Bar -->
+        <div class="mt-4">
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="eightHourProgressBar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Optional Visit Note + Punch Buttons -->
+        <div class="mt-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div class="md:col-span-5">
+            <input id="visitNoteInput" type="text" placeholder="Client / Route note (optional, e.g. Salt Lake Sector V)" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+          <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button id="btnPunchIn" onclick="handlePunchIn()" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm transition shadow-sm">
+              Punch In
+            </button>
+            <button id="btnLogPoint" onclick="handleCheckpoint()" disabled class="py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm transition shadow-sm">
+              Log Location
+            </button>
+            <button id="btnPunchOut" onclick="handlePunchOut()" disabled class="py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm transition shadow-sm">
+              Punch Out
+            </button>
+          </div>
+        </div>
+
+        <!-- Employee Quick Metrics -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Today's Distance</p>
+            <p id="empStatKm" class="text-lg font-extrabold text-slate-900 mt-1">0.00 km</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Est. Fuel Cost</p>
+            <p id="empStatFuel" class="text-lg font-extrabold text-emerald-700 mt-1">₹0.00</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">GPS Checkpoints</p>
+            <p id="empStatPings" class="text-lg font-extrabold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Last Coordinates</p>
+            <p id="empStatCoords" class="text-xs font-bold text-slate-700 mt-1.5 truncate">Not captured</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Employee Today's Log Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">My Today's Tracking Logs</h3>
+            <p class="text-xs text-slate-500">Auto-pings every 30 mins while punched in, plus manual checkpoints.</p>
+          </div>
+          <button onclick="exportCsv(true)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+            Download My CSV
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                <th class="py-3 px-4">Event</th>
+                <th class="py-3 px-4">Timestamp</th>
+                <th class="py-3 px-4">Location (Lat, Lng)</th>
+                <th class="py-3 px-4">Note</th>
+                <th class="py-3 px-4">Leg / Total Km</th>
+                <th class="py-3 px-4">Fuel (₹)</th>
+                <th class="py-3 px-4">Login Hrs</th>
+              </tr>
+            </thead>
+            <tbody id="empLogTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ADMIN PORTAL VIEW ==================== -->
+    <section id="adminSection" class="hidden space-y-6">
+      <!-- Admin Header & Fuel Rate Settings -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Admin Fleet &amp; Fuel Audit Dashboard</h2>
+            <p class="text-xs text-slate-500 mt-1">Monitor daily employee login hours against the 8-hour shift target, GPS timestamps, and travel reimbursement.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+              <label for="adminFuelRateInput" class="text-xs font-semibold text-slate-700">Fuel Rate (₹/km):</label>
+              <input id="adminFuelRateInput" type="number" step="0.1" min="0" class="w-20 px-2 py-1 rounded-lg border border-slate-300 text-sm font-bold bg-white" />
+              <button onclick="updateFuelRate()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+                Save
+              </button>
+            </div>
+
+            <button onclick="seedDemoData()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+              Load Sample Team Data
+            </button>
+
+            <button onclick="exportCsv(false)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+              Export Daily CSV Report
+            </button>
+          </div>
+        </div>
+
+        <!-- Admin KPI Summary Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mt-6">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Tracked Employees</p>
+            <p id="adminStatEmployees" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Field Distance</p>
+            <p id="adminStatKm" class="text-2xl font-extrabold text-slate-900 mt-1">0.00 km</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Fuel Payable</p>
+            <p id="adminStatFuel" class="text-2xl font-extrabold text-emerald-700 mt-1">₹0.00</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Avg Shift Usage (8h Target)</p>
+            <p id="adminStatAvgHrs" class="text-2xl font-extrabold text-amber-600 mt-1">0.00 hrs</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Employee 8-Hour Shift & Fuel Summary Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Daily Employee 8-Hour Shift &amp; Fuel Summary</h3>
+            <p class="text-xs text-slate-500">Aggregated login duration, 8-hour shift compliance, total distance, and travel cost per employee.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="filterDateInput" type="date" onchange="renderAdminDashboard()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+            <input id="filterEmpInput" type="text" oninput="renderAdminDashboard()" placeholder="Filter by Emp ID or Name..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-4">Employee</th>
+                <th class="py-3 px-4">Punch In</th>
+                <th class="py-3 px-4">Punch Out</th>
+                <th class="py-3 px-4">Worked / 8h Target</th>
+                <th class="py-3 px-4">8h Usage Status</th>
+                <th class="py-3 px-4">Total Dist</th>
+                <th class="py-3 px-4">Fuel / Travel Cost</th>
+              </tr>
+            </thead>
+            <tbody id="adminSummaryTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Detailed GPS Timestamp Audit Trail -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Detailed GPS Location &amp; Timestamp Logs</h3>
+            <p class="text-xs text-slate-500">Every Punch-In, Auto-Ping, Manual Checkpoint, and Punch-Out with map coordinates.</p>
+          </div>
+          <button onclick="clearAllLogs()" class="text-xs font-semibold text-rose-600 hover:underline">
+            Reset All Data
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                <th class="py-3 px-4">Emp ID</th>
+                <th class="py-3 px-4">Name</th>
+                <th class="py-3 px-4">Event</th>
+                <th class="py-3 px-4">Timestamp</th>
+                <th class="py-3 px-4">Coordinates</th>
+                <th class="py-3 px-4">Cumulative Km</th>
+                <th class="py-3 px-4">Cost (₹)</th>
+                <th class="py-3 px-4">Shift Hrs</th>
+              </tr>
+            </thead>
+            <tbody id="adminRawLogsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==================== STATE & STORAGE KEYS ====================
+    const LOGS_KEY = "ff_tracking_logs_v2";
+    const CONFIG_KEY = "ff_portal_config_v2";
+    const SESSION_KEY = "ff_active_session_v2";
+    const TARGET_SHIFT_HOURS = 8.0;
+
+    // Default portal configuration
+    function getConfig() {
+      const saved = JSON.parse(localStorage.getItem(CONFIG_KEY) || "null");
+      return saved || { fuelRatePerKm: 3.5, employeePin: "1234", adminUser: "admin", adminPass: "admin123" };
+    }
+
+    function saveConfig(cfg) {
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+    }
+
+    function getLogs() {
+      return JSON.parse(localStorage.getItem(LOGS_KEY) || "[]");
+    }
+
+    function saveLogs(logs) {
+      localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
+    }
+
+    function getSession() {
+      return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    }
+
+    function saveSession(session) {
+      if (session) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      } else {
+        localStorage.removeItem(SESSION_KEY);
+      }
+    }
+
+    let shiftTimerInterval = null;
+    let autoPingInterval = null;
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("portalLinkText").textContent = window.location.href;
+      document.getElementById("filterDateInput").value = getTodayDateStr();
+      restoreSession();
+    });
+
+    function getTodayDateStr() {
+      const d = new Date();
+      const offset = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - offset * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function showToast(message, type = "info") {
+      const banner = document.getElementById("toastBanner");
+      banner.textContent = message;
+      banner.className = "fixed bottom-5 right-5 left-5 sm:left-auto sm:w-96 z-50 rounded-2xl p-4 shadow-xl border text-sm font-semibold transition-all ";
+      if (type === "error") {
+        banner.className += "bg-rose-600 text-white border-rose-700";
+      } else if (type === "success") {
+        banner.className += "bg-emerald-600 text-white border-emerald-700";
+      } else {
+        banner.className += "bg-slate-900 text-white border-slate-700";
+      }
+      banner.classList.remove("hidden");
+      clearTimeout(banner._hideTimer);
+      banner._hideTimer = setTimeout(() => banner.classList.add("hidden"), 3800);
+    }
+
+    function copyPortalLink() {
+      const temp = document.createElement("input");
+      temp.value = window.location.href;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      showToast("Portal host link copied to clipboard!", "success");
+    }
+
+    // ==================== DUAL LOGIN HANDLERS ====================
+    function switchLoginTab(role) {
+      const empForm = document.getElementById("employeeLoginForm");
+      const admForm = document.getElementById("adminLoginForm");
+      const empBtn = document.getElementById("tabEmployeeBtn");
+      const admBtn = document.getElementById("tabAdminBtn");
+
+      if (role === "employee") {
+        empForm.classList.remove("hidden");
+        admForm.classList.add("hidden");
+        empBtn.className = "py-2.5 px-4 rounded-xl text-sm font-bold transition bg-white text-slate-900 shadow-sm";
+        admBtn.className = "py-2.5 px-4 rounded-xl text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+      } else {
+        admForm.classList.remove("hidden");
+        empForm.classList.add("hidden");
+        admBtn.className = "py-2.5 px-4 rounded-xl text-sm font-bold transition bg-white text-slate-900 shadow-sm";
+        empBtn.className = "py-2.5 px-4 rounded-xl text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+      }
+    }
+
+    function fillEmployeeDemo() {
+      document.getElementById("empLoginId").value = "EMP-101";
+      document.getElementById("empLoginName").value = "Rahul Sharma";
+      document.getElementById("empLoginPin").value = "1234";
+    }
+
+    function fillAdminDemo() {
+      document.getElementById("adminUsername").value = "admin";
+      document.getElementById("adminPassword").value = "admin123";
+    }
+
+    function handleEmployeeLogin(e) {
+      e.preventDefault();
+      const empId = document.getElementById("empLoginId").value.trim().toUpperCase();
+      const empName = document.getElementById("empLoginName").value.trim();
+      const pin = document.getElementById("empLoginPin").value.trim();
+      const cfg = getConfig();
+
+      if (pin !== cfg.employeePin) {
+        showToast("Invalid Employee PIN. Use 1234 for demo.", "error");
+        return;
+      }
+
+      const existing = getSession();
+      const activeShift = (existing && existing.role === "employee" && existing.empId === empId)
+        ? existing.activeShift
+        : null;
+
+      saveSession({ role: "employee", empId, empName, activeShift });
+      restoreSession();
+      showToast(`Logged in as ${empName} (${empId})`, "success");
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById("adminUsername").value.trim();
+      const pass = document.getElementById("adminPassword").value.trim();
+      const cfg = getConfig();
+
+      if (user !== cfg.adminUser || pass !== cfg.adminPass) {
+        showToast("Invalid Admin credentials. Try admin / admin123.", "error");
+        return;
+      }
+
+      saveSession({ role: "admin", adminName: "Operations Admin" });
+      restoreSession();
+      showToast("Admin console unlocked.", "success");
+    }
+
+    function logout() {
+      const session = getSession();
+      if (session && session.role === "employee" && session.activeShift) {
+        showToast("Please Punch Out before logging out of your active shift.", "error");
+        return;
+      }
+      clearInterval(shiftTimerInterval);
+      clearInterval(autoPingInterval);
+      saveSession(null);
+      restoreSession();
+      showToast("Logged out successfully.");
+    }
+
+    function restoreSession() {
+      const session = getSession();
+      const authSec = document.getElementById("authSection");
+      const empSec = document.getElementById("employeeSection");
+      const admSec = document.getElementById("adminSection");
+      const navControls = document.getElementById("navUserControls");
+
+      authSec.classList.add("hidden");
+      empSec.classList.add("hidden");
+      admSec.classList.add("hidden");
+      navControls.classList.add("hidden");
+
+      if (!session) {
+        authSec.classList.remove("hidden");
+        return;
+      }
+
+      navControls.classList.remove("hidden");
+
+      if (session.role === "employee") {
+        empSec.classList.remove("hidden");
+        document.getElementById("navRoleBadge").textContent = "EMPLOYEE";
+        document.getElementById("navUserName").textContent = `${session.empName} (${session.empId})`;
+        document.getElementById("empWelcomeHeading").textContent = `Hello, ${session.empName}`;
+        document.getElementById("empRateDisplay").textContent = `₹${getConfig().fuelRatePerKm.toFixed(2)}/km`;
+
+        if (session.activeShift) {
+          setEmployeeShiftActiveUI(true);
+          startShiftClock();
+          startAutoPing();
+        } else {
+          setEmployeeShiftActiveUI(false);
+        }
+        renderEmployeeDashboard();
+      } else if (session.role === "admin") {
+        admSec.classList.remove("hidden");
+        document.getElementById("navRoleBadge").textContent = "ADMIN";
+        document.getElementById("navUserName").textContent = session.adminName;
+        document.getElementById("adminFuelRateInput").value = getConfig().fuelRatePerKm;
+        renderAdminDashboard();
+      }
+    }
+
+    // ==================== GEOLOCATION & HAVERSINE DISTANCE ====================
+    function fetchGpsCoordinates() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+          reject(new Error("Geolocation is not supported by this browser."));
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve({
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            accuracy: Math.round(pos.coords.accuracy || 0)
+          }),
+          (err) => reject(err),
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+        );
+      });
+    }
+
+    function calculateHaversineKm(lat1, lon1, lat2, lon2) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 6371; // Earth radius in km
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    // ==================== PUNCH IN / CHECKPOINT / PUNCH OUT ====================
+    async function handlePunchIn() {
+      const session = getSession();
+      if (!session || session.role !== "employee") return;
+
+      showToast("Acquiring GPS location for Punch In...");
+      try {
+        const coords = await fetchGpsCoordinates();
+        const now = new Date();
+        const note = document.getElementById("visitNoteInput").value.trim() || "Shift Start";
+
+        session.activeShift = {
+          shiftId: "SHF-" + now.getTime(),
+          startTimeMs: now.getTime(),
+          lastLat: coords.lat,
+          lastLng: coords.lng,
+          cumulativeKm: 0
+        };
+        saveSession(session);
+
+        recordTrackingEvent("PUNCH_IN", now, coords, 0, 0, note);
+        document.getElementById("visitNoteInput").value = "";
+        setEmployeeShiftActiveUI(true);
+        startShiftClock();
+        startAutoPing();
+        renderEmployeeDashboard();
+        showToast("Punched In! 8-hour shift timer and GPS tracking started.", "success");
+      } catch (err) {
+        showToast("Location permission required to Punch In: " + err.message, "error");
+      }
+    }
+
+    async function handleCheckpoint(isAuto = false) {
+      const session = getSession();
+      if (!session || !session.activeShift) return;
+
+      if (!isAuto) showToast("Capturing GPS checkpoint...");
+      try {
+        const coords = await fetchGpsCoordinates();
+        const now = new Date();
+        const legKm = calculateHaversineKm(
+          session.activeShift.lastLat,
+          session.activeShift.lastLng,
+          coords.lat,
+          coords.lng
+        );
+
+        session.activeShift.cumulativeKm += legKm;
+        session.activeShift.lastLat = coords.lat;
+        session.activeShift.lastLng = coords.lng;
+        saveSession(session);
+
+        const noteInput = document.getElementById("visitNoteInput");
+        const note = isAuto ? "Auto 30-min Ping" : (noteInput.value.trim() || "Field Visit Checkpoint");
+        if (!isAuto) noteInput.value = "";
+
+        recordTrackingEvent(
+          isAuto ? "AUTO_PING" : "CHECKPOINT",
+          now,
+          coords,
+          legKm,
+          session.activeShift.cumulativeKm,
+          note
+        );
+        renderEmployeeDashboard();
+        if (!isAuto) {
+          showToast(`Checkpoint logged (+${legKm.toFixed(2)} km).`, "success");
+        }
+      } catch (err) {
+        if (!isAuto) showToast("GPS error: " + err.message, "error");
+      }
+    }
+
+    async function handlePunchOut() {
+      const session = getSession();
+      if (!session || !session.activeShift) return;
+
+      showToast("Capturing closing GPS location for Punch Out...");
+      try {
+        const coords = await fetchGpsCoordinates();
+        const now = new Date();
+        const legKm = calculateHaversineKm(
+          session.activeShift.lastLat,
+          session.activeShift.lastLng,
+          coords.lat,
+          coords.lng
+        );
+
+        const totalKm = session.activeShift.cumulativeKm + legKm;
+        const note = document.getElementById("visitNoteInput").value.trim() || "Shift End";
+
+        recordTrackingEvent("PUNCH_OUT", now, coords, legKm, totalKm, note);
+
+        clearInterval(shiftTimerInterval);
+        clearInterval(autoPingInterval);
+        session.activeShift = null;
+        saveSession(session);
+
+        document.getElementById("visitNoteInput").value = "";
+        setEmployeeShiftActiveUI(false);
+        renderEmployeeDashboard();
+        showToast("Punched Out! Daily shift hours & fuel cost saved.", "success");
+      } catch (err) {
+        showToast("Location permission required to Punch Out: " + err.message, "error");
+      }
+    }
+
+    function recordTrackingEvent(eventType, dateObj, coords, legKm, cumulativeKm, note) {
+      const session = getSession();
+      const cfg = getConfig();
+      const shiftHours = session.activeShift
+        ? (dateObj.getTime() - session.activeShift.startTimeMs) / 3600000
+        : 0;
+
+      const fuelCost = cumulativeKm * cfg.fuelRatePerKm;
+      const offset = dateObj.getTimezoneOffset();
+      const localDate = new Date(dateObj.getTime() - offset * 60000).toISOString().slice(0, 10);
+
+      const logs = getLogs();
+      logs.push({
+        id: "LOG-" + dateObj.getTime() + "-" + Math.floor(Math.random() * 1000),
+        date: localDate,
+        timestamp: dateObj.toISOString(),
+        empId: session.empId,
+        empName: session.empName,
+        event: eventType,
+        lat: Number(coords.lat.toFixed(6)),
+        lng: Number(coords.lng.toFixed(6)),
+        note: note,
+        legKm: Number(legKm.toFixed(2)),
+        cumulativeKm: Number(cumulativeKm.toFixed(2)),
+        ratePerKm: cfg.fuelRatePerKm,
+        fuelCost: Number(fuelCost.toFixed(2)),
+        loginHours: Number(shiftHours.toFixed(2)),
+        targetShiftHours: TARGET_SHIFT_HOURS
+      });
+      saveLogs(logs);
+    }
+
+    function setEmployeeShiftActiveUI(isActive) {
+      document.getElementById("btnPunchIn").disabled = isActive;
+      document.getElementById("btnLogPoint").disabled = !isActive;
+      document.getElementById("btnPunchOut").disabled = !isActive;
+
+      const dot = document.getElementById("empStatusDot");
+      const badge = document.getElementById("empShiftBadge");
+      if (isActive) {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+        badge.textContent = "ON DUTY • TRACKING ACTIVE";
+        badge.className = "text-xs font-bold uppercase tracking-wider text-emerald-700";
+      } else {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-slate-400";
+        badge.textContent = "OFF DUTY";
+        badge.className = "text-xs font-bold uppercase tracking-wider text-slate-600";
+        document.getElementById("liveShiftTimer").textContent = "00:00:00";
+        document.getElementById("eightHourProgressText").textContent = "0% of 8.0 hr shift";
+        document.getElementById("eightHourProgressBar").style.width = "0%";
+      }
+    }
+
+    function startShiftClock() {
+      clearInterval(shiftTimerInterval);
+      const updateClock = () => {
+        const session = getSession();
+        if (!session || !session.activeShift) return;
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - session.activeShift.startTimeMs) / 1000));
+        const hrs = Math.floor(elapsedSec / 3600);
+        const mins = Math.floor((elapsedSec % 3600) / 60);
+        const secs = elapsedSec % 60;
+
+        document.getElementById("liveShiftTimer").textContent =
+          `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+        const pct = Math.min(100, Math.round((elapsedSec / (TARGET_SHIFT_HOURS * 3600)) * 100));
+        document.getElementById("eightHourProgressText").textContent = `${pct}% of 8.0 hr shift`;
+        document.getElementById("eightHourProgressBar").style.width = `${pct}%`;
+      };
+      updateClock();
+      shiftTimerInterval = setInterval(updateClock, 1000);
+    }
+
+    function startAutoPing() {
+      clearInterval(autoPingInterval);
+      // Automatically ping GPS every 30 minutes while punched in
+      autoPingInterval = setInterval(() => handleCheckpoint(true), 30 * 60 * 1000);
+    }
+
+    function renderEmployeeDashboard() {
+      const session = getSession();
+      if (!session || session.role !== "employee") return;
+
+      const today = getTodayDateStr();
+      const myLogs = getLogs().filter((l) => l.empId === session.empId && l.date === today);
+
+      const latest = myLogs[myLogs.length - 1];
+      const totalKm = latest ? latest.cumulativeKm : 0;
+      const totalFuel = latest ? latest.fuelCost : 0;
+
+      document.getElementById("empStatKm").textContent = `${totalKm.toFixed(2)} km`;
+      document.getElementById("empStatFuel").textContent = `₹${totalFuel.toFixed(2)}`;
+      document.getElementById("empStatPings").textContent = myLogs.length;
+      document.getElementById("empStatCoords").textContent = latest
+        ? `${latest.lat}, ${latest.lng}`
+        : "Not captured";
+
+      const tbody = document.getElementById("empLogTableBody");
+      if (myLogs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400 text-xs">No punches recorded today. Tap <strong>Punch In</strong> to begin your 8-hour shift.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = myLogs.map((row) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-bold text-xs">${formatEventPill(row.event)}</td>
+          <td class="py-3 px-4 text-slate-700">${new Date(row.timestamp).toLocaleTimeString()}</td>
+          <td class="py-3 px-4 font-mono text-xs text-slate-600">${row.lat}, ${row.lng}</td>
+          <td class="py-3 px-4 text-slate-600">${escapeHtml(row.note || "-")}</td>
+          <td class="py-3 px-4 font-semibold">${row.legKm.toFixed(2)} / ${row.cumulativeKm.toFixed(2)} km</td>
+          <td class="py-3 px-4 font-bold text-emerald-700">₹${row.fuelCost.toFixed(2)}</td>
+          <td class="py-3 px-4 font-semibold">${row.loginHours.toFixed(2)} / 8.00h</td>
+        </tr>
+      `).join("");
+    }
+
+    // ==================== ADMIN DASHBOARD & ANALYTICS ====================
+    function updateFuelRate() {
+      const val = parseFloat(document.getElementById("adminFuelRateInput").value);
+      if (isNaN(val) || val < 0) {
+        showToast("Enter a valid positive fuel rate.", "error");
+        return;
+      }
+      const cfg = getConfig();
+      cfg.fuelRatePerKm = val;
+      saveConfig(cfg);
+      renderAdminDashboard();
+      showToast(`Fuel allowance rate updated to ₹${val.toFixed(2)}/km.`, "success");
+    }
+
+    function renderAdminDashboard() {
+      const selectedDate = document.getElementById("filterDateInput").value;
+      const query = document.getElementById("filterEmpInput").value.trim().toLowerCase();
+      const cfg = getConfig();
+
+      let logs = getLogs();
+      if (selectedDate) {
+        logs = logs.filter((l) => l.date === selectedDate);
+      }
+      if (query) {
+        logs = logs.filter((l) =>
+          l.empId.toLowerCase().includes(query) || l.empName.toLowerCase().includes(query)
+        );
+      }
+
+      // Group logs by (date + empId) to compute 8-hour shift usage and fuel cost
+      const summaryMap = {};
+      logs.forEach((log) => {
+        const key = `${log.date}__${log.empId}`;
+        if (!summaryMap[key]) {
+          summaryMap[key] = {
+            date: log.date,
+            empId: log.empId,
+            empName: log.empName,
+            firstTs: log.timestamp,
+            lastTs: log.timestamp,
+            hasPunchOut: false,
+            maxKm: 0,
+            maxHours: 0
+          };
+        }
+        const entry = summaryMap[key];
+        if (log.timestamp < entry.firstTs) entry.firstTs = log.timestamp;
+        if (log.timestamp > entry.lastTs) entry.lastTs = log.timestamp;
+        if (log.event === "PUNCH_OUT") entry.hasPunchOut = true;
+        if (log.cumulativeKm > entry.maxKm) entry.maxKm = log.cumulativeKm;
+        if (log.loginHours > entry.maxHours) entry.maxHours = log.loginHours;
+      });
+
+      const summaries = Object.values(summaryMap);
+
+      // Update Admin KPIs
+      const totalKm = summaries.reduce((s, r) => s + r.maxKm, 0);
+      const totalFuel = totalKm * cfg.fuelRatePerKm;
+      const avgHrs = summaries.length
+        ? summaries.reduce((s, r) => s + r.maxHours, 0) / summaries.length
+        : 0;
+
+      document.getElementById("adminStatEmployees").textContent = summaries.length;
+      document.getElementById("adminStatKm").textContent = `${totalKm.toFixed(2)} km`;
+      document.getElementById("adminStatFuel").textContent = `₹${totalFuel.toFixed(2)}`;
+      document.getElementById("adminStatAvgHrs").textContent = `${avgHrs.toFixed(2)} hrs`;
+
+      // Render Summary Table
+      const summaryBody = document.getElementById("adminSummaryTableBody");
+      if (summaries.length === 0) {
+        summaryBody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400 text-xs">No tracking records found for the selected filter. Click <strong>Load Sample Team Data</strong> to preview.</td></tr>`;
+      } else {
+        summaryBody.innerHTML = summaries.map((s) => {
+          const fuelPayable = s.maxKm * cfg.fuelRatePerKm;
+          const pct8h = Math.round((s.maxHours / TARGET_SHIFT_HOURS) * 100);
+          const statusHtml = s.maxHours >= TARGET_SHIFT_HOURS
+            ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Full 8h (${pct8h}%)</span>`
+            : `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Partial (${pct8h}%)</span>`;
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-medium">${s.date}</td>
+              <td class="py-3 px-4">
+                <p class="font-bold text-slate-900">${escapeHtml(s.empName)}</p>
+                <p class="text-[11px] text-slate-500">${escapeHtml(s.empId)}</p>
+              </td>
+              <td class="py-3 px-4">${new Date(s.firstTs).toLocaleTimeString()}</td>
+              <td class="py-3 px-4">${s.hasPunchOut ? new Date(s.lastTs).toLocaleTimeString() : '<span class="text-emerald-600 font-semibold">Active Shift</span>'}</td>
+              <td class="py-3 px-4 font-bold">${s.maxHours.toFixed(2)} / 8.00 hrs</td>
+              <td class="py-3 px-4">${statusHtml}</td>
+              <td class="py-3 px-4 font-semibold">${s.maxKm.toFixed(2)} km</td>
+              <td class="py-3 px-4 font-extrabold text-emerald-700">₹${fuelPayable.toFixed(2)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // Render Raw Logs Table
+      const rawBody = document.getElementById("adminRawLogsTableBody");
+      if (logs.length === 0) {
+        rawBody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400 text-xs">No GPS checkpoint logs available.</td></tr>`;
+      } else {
+        rawBody.innerHTML = logs.slice().reverse().map((r) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 font-bold">${escapeHtml(r.empId)}</td>
+            <td class="py-2.5 px-4">${escapeHtml(r.empName)}</td>
+            <td class="py-2.5 px-4">${formatEventPill(r.event)}</td>
+            <td class="py-2.5 px-4 text-slate-600">${new Date(r.timestamp).toLocaleString()}</td>
+            <td class="py-2.5 px-4 font-mono text-xs">${r.lat}, ${r.lng}</td>
+            <td class="py-2.5 px-4">${r.cumulativeKm.toFixed(2)} km</td>
+            <td class="py-2.5 px-4 font-semibold text-emerald-700">₹${(r.cumulativeKm * cfg.fuelRatePerKm).toFixed(2)}</td>
+            <td class="py-2.5 px-4">${r.loginHours.toFixed(2)}h</td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    // ==================== CSV EXPORT (DAILY TRACKING & FUEL COST) ====================
+    function exportCsv(onlyCurrentEmployee) {
+      const cfg = getConfig();
+      const session = getSession();
+      let logs = getLogs();
+
+      if (onlyCurrentEmployee && session && session.role === "employee") {
+        logs = logs.filter((l) => l.empId === session.empId);
+      } else {
+        const selectedDate = document.getElementById("filterDateInput")?.value;
+        if (selectedDate) {
+          const filtered = logs.filter((l) => l.date === selectedDate);
+          if (filtered.length > 0) logs = filtered;
+        }
+      }
+
+      if (!logs.length) {
+        showToast("No tracking logs available to export.", "error");
+        return;
+      }
+
+      const headers = [
+        "Date",
+        "Timestamp_ISO",
+        "Local_Time",
+        "Employee_ID",
+        "Employee_Name",
+        "Event_Type",
+        "Latitude",
+        "Longitude",
+        "Visit_Note",
+        "Leg_Distance_Km",
+        "Cumulative_Distance_Km",
+        "Fuel_Rate_Per_Km",
+        "Calculated_Fuel_Cost",
+        "Login_Hours_Elapsed",
+        "Target_Shift_Hours",
+        "Shift_Utilization_Pct"
+      ];
+
+      const csvRows = logs.map((r) => {
+        const recalculatedFuel = (r.cumulativeKm * cfg.fuelRatePerKm).toFixed(2);
+        const utilizationPct = ((r.loginHours / TARGET_SHIFT_HOURS) * 100).toFixed(1) + "%";
+        return [
+          r.date,
+          r.timestamp,
+          `"${new Date(r.timestamp).toLocaleTimeString()}"`,
+          `"${r.empId}"`,
+          `"${r.empName.replace(/"/g, '""')}"`,
+          r.event,
+          r.lat,
+          r.lng,
+          `"${(r.note || "").replace(/"/g, '""')}"`,
+          r.legKm.toFixed(2),
+          r.cumulativeKm.toFixed(2),
+          cfg.fuelRatePerKm.toFixed(2),
+          recalculatedFuel,
+          r.loginHours.toFixed(2),
+          TARGET_SHIFT_HOURS.toFixed(2),
+          utilizationPct
+        ].join(",");
+      });
+
+      const csvString = [headers.join(","), ...csvRows].join("\n");
+      const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const fileDate = document.getElementById("filterDateInput")?.value || getTodayDateStr();
+      link.href = url;
+      link.download = `FieldSales_Tracking_${fileDate}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast("Daily CSV report downloaded!", "success");
+    }
+
+    // ==================== SAMPLE DATA & HELPERS ====================
+    function seedDemoData() {
+      const today = getTodayDateStr();
+      const cfg = getConfig();
+      const baseTime = new Date(`${today}T09:30:00`).getTime();
+
+      const sampleLogs = [
+        {
+          id: "SAMPLE-1", date: today, timestamp: new Date(baseTime).toISOString(),
+          empId: "EMP-101", empName: "Rahul Sharma", event: "PUNCH_IN",
+          lat: 22.572646, lng: 88.363895, note: "Esplanade Hub Start",
+          legKm: 0, cumulativeKm: 0, ratePerKm: cfg.fuelRatePerKm, fuelCost: 0,
+          loginHours: 0.0, targetShiftHours: 8.0
+        },
+        {
+          id: "SAMPLE-2", date: today, timestamp: new Date(baseTime + 4 * 3600000).toISOString(),
+          empId: "EMP-101", empName: "Rahul Sharma", event: "CHECKPOINT",
+          lat: 22.586712, lng: 88.417053, note: "Salt Lake Sector V Client",
+          legKm: 14.2, cumulativeKm: 14.2, ratePerKm: cfg.fuelRatePerKm, fuelCost: 14.2 * cfg.fuelRatePerKm,
+          loginHours: 4.0, targetShiftHours: 8.0
+        },
+        {
+          id: "SAMPLE-3", date: today, timestamp: new Date(baseTime + 8.1 * 3600000).toISOString(),
+          empId: "EMP-101", empName: "Rahul Sharma", event: "PUNCH_OUT",
+          lat: 22.517635, lng: 88.383415, note: "Kasba Depot Closing",
+          legKm: 12.6, cumulativeKm: 26.8, ratePerKm: cfg.fuelRatePerKm, fuelCost: 26.8 * cfg.fuelRatePerKm,
+          loginHours: 8.1, targetShiftHours: 8.0
+        },
+        {
+          id: "SAMPLE-4", date: today, timestamp: new Date(baseTime + 0.5 * 3600000).toISOString(),
+          empId: "EMP-102", empName: "Priya Nair", event: "PUNCH_IN",
+          lat: 22.653594, lng: 88.446716, note: "Airport Zone Start",
+          legKm: 0, cumulativeKm: 0, ratePerKm: cfg.fuelRatePerKm, fuelCost: 0,
+          loginHours: 0.0, targetShiftHours: 8.0
+        },
+        {
+          id: "SAMPLE-5", date: today, timestamp: new Date(baseTime + 7.5 * 3600000).toISOString(),
+          empId: "EMP-102", empName: "Priya Nair", event: "PUNCH_OUT",
+          lat: 22.595770, lng: 88.263641, note: "Howrah Retail Cluster",
+          legKm: 22.4, cumulativeKm: 22.4, ratePerKm: cfg.fuelRatePerKm, fuelCost: 22.4 * cfg.fuelRatePerKm,
+          loginHours: 7.0, targetShiftHours: 8.0
+        }
+      ];
+
+      const existing = getLogs();
+      saveLogs([...existing, ...sampleLogs]);
+      renderAdminDashboard();
+      showToast("Sample team shift & fuel records loaded!", "success");
+    }
+
+    function clearAllLogs() {
+      localStorage.removeItem(LOGS_KEY);
+      renderAdminDashboard();
+      showToast("All tracking logs cleared.");
+    }
+
+    function formatEventPill(event) {
+      const map = {
+        PUNCH_IN: "bg-emerald-100 text-emerald-800",
+        PUNCH_OUT: "bg-rose-100 text-rose-800",
+        CHECKPOINT: "bg-sky-100 text-sky-800",
+        AUTO_PING: "bg-slate-200 text-slate-700"
+      };
+      const cls = map[event] || "bg-slate-100 text-slate-800";
+      return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${cls}">${event}</span>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
 </html>

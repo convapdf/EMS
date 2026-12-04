@@ -3,126 +3,177 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FieldForce | Sales Employee Tracking & Fuel Cost Portal</title>
+  <title>FieldForce | Sales Employee Tracking &amp; Fuel Cost Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+<body class="bg-neutral-50 text-neutral-900 min-h-screen flex flex-col antialiased selection:bg-neutral-950 selection:text-white">
 
   <!-- Top Navigation Bar -->
-  <header class="bg-slate-900 text-white shadow-sm sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-lg">
+  <header class="bg-neutral-950 text-white border-b border-neutral-800 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-white text-neutral-950 flex items-center justify-center font-extrabold text-sm tracking-tight">
           FF
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">FieldForce Tracker</h1>
-          <p class="text-[11px] text-slate-400">8-Hr Shift, GPS Checkpoints &amp; Fuel Allowance Portal</p>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight text-white">FieldForce Tracker</h1>
+          <p class="text-[11px] text-neutral-400">8-Hr Shift, GPS Checkpoints &amp; Fuel Allowance Portal</p>
         </div>
       </div>
 
       <div id="navUserControls" class="hidden flex items-center gap-3">
-        <span id="navRoleBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-amber-400"></span>
-        <span id="navUserName" class="text-xs sm:text-sm font-medium text-slate-200"></span>
-        <button onclick="logout()" class="text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-xl transition">
+        <span id="navRoleBadge" class="text-[11px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full bg-neutral-900 border border-neutral-700 text-neutral-200"></span>
+        <span id="navUserName" class="text-xs sm:text-sm font-medium text-neutral-200"></span>
+        <button onclick="logout()" class="text-xs font-semibold bg-neutral-800 hover:bg-white hover:text-neutral-950 text-neutral-100 border border-neutral-700 px-3.5 py-2 rounded-xl transition">
           Logout
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Toast / Status Notification Banner (Replaces alert) -->
-  <div id="toastBanner" class="hidden fixed bottom-5 right-5 left-5 sm:left-auto sm:w-96 z-50 rounded-2xl p-4 shadow-xl border text-sm font-medium transition-all"></div>
+  <!-- Toast / Status Notification Banner -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 left-5 sm:left-auto sm:w-96 z-50 rounded-2xl p-4 shadow-2xl border text-sm font-medium transition-all"></div>
 
   <!-- Main Content Container -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
-    <!-- ==================== AUTH / DUAL LOGIN VIEW ==================== -->
+    <!-- ==================== AUTH / DUAL LOGIN & ACCOUNT CREATION VIEW ==================== -->
     <section id="authSection" class="max-w-lg mx-auto mt-2 sm:mt-6">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-white rounded-2xl shadow-xs border border-neutral-200 overflow-hidden">
         <!-- Role Switcher Tabs -->
-        <div class="grid grid-cols-2 bg-slate-100 p-1.5 gap-1.5 border-b border-slate-200">
-          <button id="tabEmployeeBtn" onclick="switchLoginTab('employee')" class="py-2.5 px-4 rounded-xl text-sm font-bold transition bg-white text-slate-900 shadow-sm">
-            Employee Login
+        <div class="grid grid-cols-2 bg-neutral-100 p-1.5 gap-1.5 border-b border-neutral-200">
+          <button id="tabEmployeeBtn" onclick="switchLoginTab('employee')" class="py-2.5 px-4 rounded-xl text-sm font-bold transition bg-neutral-950 text-white shadow-xs">
+            Employee Portal
           </button>
-          <button id="tabAdminBtn" onclick="switchLoginTab('admin')" class="py-2.5 px-4 rounded-xl text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+          <button id="tabAdminBtn" onclick="switchLoginTab('admin')" class="py-2.5 px-4 rounded-xl text-sm font-semibold transition text-neutral-600 hover:text-neutral-950">
             Admin Login
           </button>
         </div>
 
-        <!-- Employee Login Form -->
-        <form id="employeeLoginForm" onsubmit="handleEmployeeLogin(event)" class="p-6 space-y-4">
-          <div>
-            <h2 class="text-xl font-bold text-slate-900">Field Sales Sign In</h2>
-            <p class="text-xs text-slate-500 mt-1">Sign in to punch in your 8-hour shift and log field travel checkpoints.</p>
+        <!-- Employee Sub-Mode Switcher (Sign In vs Create Unique Account) -->
+        <div id="employeeAuthContainer" class="p-6">
+          <div class="grid grid-cols-2 bg-neutral-100 p-1 rounded-xl border border-neutral-200 mb-5">
+            <button type="button" id="subTabEmpLogin" onclick="switchEmployeeAuthMode('login')" class="py-2 px-3 rounded-lg text-xs font-bold transition bg-white text-neutral-950 shadow-2xs">
+              Existing Employee Sign In
+            </button>
+            <button type="button" id="subTabEmpRegister" onclick="switchEmployeeAuthMode('register')" class="py-2 px-3 rounded-lg text-xs font-semibold transition text-neutral-600 hover:text-neutral-950">
+              Create Unique Account
+            </button>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Employee ID</label>
-            <input id="empLoginId" type="text" required placeholder="e.g., EMP-101" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
-          </div>
+          <!-- Existing Employee Sign In Form -->
+          <form id="employeeLoginForm" onsubmit="handleEmployeeLogin(event)" class="space-y-4">
+            <div>
+              <h2 class="text-xl font-bold text-neutral-950 tracking-tight">Field Sales Sign In</h2>
+              <p class="text-xs text-neutral-500 mt-1">Sign in with your unique Employee ID and PIN to start your 8-hour shift.</p>
+            </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
-            <input id="empLoginName" type="text" required placeholder="e.g., Rahul Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
-          </div>
+            <div>
+              <label class="block text-xs font-semibold text-neutral-700 mb-1.5">Employee ID</label>
+              <input id="empLoginId" type="text" required placeholder="e.g., EMP-101" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:border-neutral-950" />
+            </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Employee PIN / Passcode</label>
-            <input id="empLoginPin" type="password" required placeholder="Default demo PIN: 1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
-          </div>
+            <div>
+              <label class="block text-xs font-semibold text-neutral-700 mb-1.5">Employee PIN / Passcode</label>
+              <input id="empLoginPin" type="password" required placeholder="Enter 4–8 digit PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:border-neutral-950" />
+            </div>
 
-          <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition shadow-sm">
-            Access Employee Portal
-          </button>
+            <button type="submit" class="w-full py-3 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-white font-bold text-sm transition shadow-xs">
+              Access Employee Portal
+            </button>
 
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 flex items-center justify-between gap-2">
-            <span>Demo: <strong>EMP-101</strong> / PIN <strong>1234</strong></span>
-            <button type="button" onclick="fillEmployeeDemo()" class="text-amber-700 font-bold underline">Auto-fill</button>
-          </div>
-        </form>
+            <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-3 text-xs text-neutral-600 flex items-center justify-between gap-2">
+              <span>Demo Account: <strong class="text-neutral-900">EMP-101</strong> / PIN <strong class="text-neutral-900">1234</strong></span>
+              <button type="button" onclick="fillEmployeeDemo()" class="text-neutral-950 font-bold underline hover:text-neutral-600">Auto-fill</button>
+            </div>
+          </form>
+
+          <!-- Unique Employee Account Creation Form (Persisted in IndexedDB) -->
+          <form id="employeeRegisterForm" onsubmit="handleEmployeeRegister(event)" class="hidden space-y-3.5">
+            <div>
+              <h2 class="text-xl font-bold text-neutral-950 tracking-tight">Create Unique Employee Account</h2>
+              <p class="text-xs text-neutral-500 mt-1">Profile details are saved in IndexedDB and synced to the Admin Dashboard.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Unique Employee ID</label>
+                <input id="empRegId" type="text" required placeholder="e.g., EMP-205" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:border-neutral-950" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Set Personal PIN</label>
+                <input id="empRegPin" type="password" minlength="4" maxlength="10" required placeholder="4+ digits (e.g. 5678)" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:border-neutral-950" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-neutral-700 mb-1">Full Name</label>
+              <input id="empRegName" type="text" required placeholder="e.g., Ananya Chatterjee" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:border-neutral-950" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Mobile Number</label>
+                <input id="empRegPhone" type="tel" required placeholder="e.g., +91 98300 00000" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:border-neutral-950" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-neutral-700 mb-1">Assigned Territory / Zone</label>
+                <input id="empRegZone" type="text" required placeholder="e.g., South Kolkata" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:border-neutral-950" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-white font-bold text-sm transition shadow-xs">
+              Create Account &amp; Sign In
+            </button>
+          </form>
+        </div>
 
         <!-- Admin Login Form -->
         <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="hidden p-6 space-y-4">
           <div>
-            <h2 class="text-xl font-bold text-slate-900">Admin Console Sign In</h2>
-            <p class="text-xs text-slate-500 mt-1">Manage fuel rates, audit 8-hour shift compliance, and export daily CSV reports.</p>
+            <h2 class="text-xl font-bold text-neutral-950 tracking-tight">Admin Console Sign In</h2>
+            <p class="text-xs text-neutral-500 mt-1">View registered employees, fuel rates, 8-hour shift usage, and export daily CSV reports.</p>
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Username</label>
-            <input id="adminUsername" type="text" required placeholder="admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            <label class="block text-xs font-semibold text-neutral-700 mb-1.5">Admin Username</label>
+            <input id="adminUsername" type="text" required placeholder="admin" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:border-neutral-950" />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Password</label>
-            <input id="adminPassword" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            <label class="block text-xs font-semibold text-neutral-700 mb-1.5">Admin Password</label>
+            <input id="adminPassword" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:border-neutral-950" />
           </div>
 
-          <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm transition shadow-sm">
+          <button type="submit" class="w-full py-3 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-white font-bold text-sm transition shadow-xs">
             Access Admin Dashboard
           </button>
 
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 flex items-center justify-between gap-2">
-            <span>Demo: <strong>admin</strong> / <strong>admin123</strong></span>
-            <button type="button" onclick="fillAdminDemo()" class="text-slate-900 font-bold underline">Auto-fill</button>
+          <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-3 text-xs text-neutral-600 flex items-center justify-between gap-2">
+            <span>Demo Admin: <strong class="text-neutral-900">admin</strong> / <strong class="text-neutral-900">admin123</strong></span>
+            <button type="button" onclick="fillAdminDemo()" class="text-neutral-950 font-bold underline hover:text-neutral-600">Auto-fill</button>
           </div>
         </form>
       </div>
 
       <!-- Shareable Host Link Info Box -->
-      <div class="mt-4 bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div class="mt-4 bg-white border border-neutral-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
-          <p class="text-xs font-bold text-slate-800">Portal Host Link</p>
-          <p id="portalLinkText" class="text-xs text-slate-500 break-all mt-0.5"></p>
+          <p class="text-xs font-bold text-neutral-900">Portal Host Link &amp; Storage Engine</p>
+          <p id="portalLinkText" class="text-xs text-neutral-500 break-all mt-0.5"></p>
+          <p class="text-[11px] text-neutral-400 mt-1">Storage: Browser IndexedDB (<code class="font-mono text-neutral-700">FieldForceDB_v1</code>)</p>
         </div>
-        <button onclick="copyPortalLink()" class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+        <button onclick="copyPortalLink()" class="shrink-0 px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-200 text-xs font-semibold transition">
           Copy Link
         </button>
       </div>
@@ -131,45 +182,46 @@
     <!-- ==================== EMPLOYEE PORTAL VIEW ==================== -->
     <section id="employeeSection" class="hidden space-y-6">
       <!-- Shift Status & Punch Controls Card -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+      <div class="bg-white rounded-2xl shadow-xs border border-neutral-200 p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-neutral-100">
           <div>
             <div class="flex items-center gap-2">
-              <span id="empStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
-              <span id="empShiftBadge" class="text-xs font-bold uppercase tracking-wider text-slate-600">OFF DUTY</span>
+              <span id="empStatusDot" class="w-2 h-2 rounded-full bg-neutral-400"></span>
+              <span id="empShiftBadge" class="text-[11px] font-bold uppercase tracking-wider text-neutral-500">OFF DUTY</span>
+              <span id="empZonePill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-700 border border-neutral-200"></span>
             </div>
-            <h2 id="empWelcomeHeading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Welcome</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Standard Shift Target: <strong>8.00 Hours</strong> • Current Fuel Rate: <strong id="empRateDisplay">₹3.50/km</strong></p>
+            <h2 id="empWelcomeHeading" class="text-xl sm:text-2xl font-extrabold text-neutral-950 tracking-tight mt-1">Welcome</h2>
+            <p class="text-xs text-neutral-500 mt-0.5">Standard Shift Target: <strong class="text-neutral-800">8.00 Hours</strong> • Current Fuel Rate: <strong id="empRateDisplay" class="text-neutral-800">₹3.50/km</strong></p>
           </div>
 
           <!-- Live 8-Hour Shift Timer -->
-          <div class="bg-slate-900 text-white rounded-2xl px-5 py-3.5 text-center sm:text-right">
-            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Active Shift Duration</p>
-            <p id="liveShiftTimer" class="text-2xl sm:text-3xl font-extrabold font-mono text-amber-400 mt-0.5">00:00:00</p>
-            <p id="eightHourProgressText" class="text-[11px] text-slate-300 mt-0.5">0% of 8.0 hr shift</p>
+          <div class="bg-neutral-950 text-white border border-neutral-800 rounded-2xl px-5 py-3.5 text-center sm:text-right">
+            <p class="text-[10px] uppercase tracking-widest text-neutral-400 font-semibold">Active Shift Duration</p>
+            <p id="liveShiftTimer" class="text-2xl sm:text-3xl font-extrabold font-mono text-white mt-0.5">00:00:00</p>
+            <p id="eightHourProgressText" class="text-[11px] text-neutral-400 mt-0.5">0% of 8.0 hr shift</p>
           </div>
         </div>
 
         <!-- 8-Hour Progress Bar -->
         <div class="mt-4">
-          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-            <div id="eightHourProgressBar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+          <div class="w-full h-2 bg-neutral-100 rounded-full overflow-hidden border border-neutral-200/60">
+            <div id="eightHourProgressBar" class="h-full bg-neutral-950 transition-all duration-500" style="width: 0%"></div>
           </div>
         </div>
 
         <!-- Optional Visit Note + Punch Buttons -->
         <div class="mt-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
           <div class="md:col-span-5">
-            <input id="visitNoteInput" type="text" placeholder="Client / Route note (optional, e.g. Salt Lake Sector V)" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            <input id="visitNoteInput" type="text" placeholder="Client / Route note (optional, e.g. Park Street Client)" class="w-full px-3.5 py-3 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:border-neutral-950" />
           </div>
           <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <button id="btnPunchIn" onclick="handlePunchIn()" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm transition shadow-sm">
+            <button id="btnPunchIn" onclick="handlePunchIn()" class="py-3 px-4 rounded-xl bg-neutral-950 hover:bg-neutral-800 disabled:opacity-35 disabled:cursor-not-allowed text-white font-bold text-sm transition shadow-xs">
               Punch In
             </button>
-            <button id="btnLogPoint" onclick="handleCheckpoint()" disabled class="py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm transition shadow-sm">
+            <button id="btnLogPoint" onclick="handleCheckpoint()" disabled class="py-3 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-200 disabled:opacity-35 disabled:cursor-not-allowed text-neutral-950 border border-neutral-300 font-bold text-sm transition">
               Log Location
             </button>
-            <button id="btnPunchOut" onclick="handlePunchOut()" disabled class="py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm transition shadow-sm">
+            <button id="btnPunchOut" onclick="handlePunchOut()" disabled class="py-3 px-4 rounded-xl bg-white hover:bg-neutral-100 disabled:opacity-35 disabled:cursor-not-allowed text-neutral-950 border-2 border-neutral-950 font-bold text-sm transition">
               Punch Out
             </button>
           </div>
@@ -177,40 +229,40 @@
 
         <!-- Employee Quick Metrics -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Today's Distance</p>
-            <p id="empStatKm" class="text-lg font-extrabold text-slate-900 mt-1">0.00 km</p>
+          <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-3.5">
+            <p class="text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">Today's Distance</p>
+            <p id="empStatKm" class="text-lg font-extrabold text-neutral-950 mt-1">0.00 km</p>
           </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Est. Fuel Cost</p>
-            <p id="empStatFuel" class="text-lg font-extrabold text-emerald-700 mt-1">₹0.00</p>
+          <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-3.5">
+            <p class="text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">Est. Fuel Cost</p>
+            <p id="empStatFuel" class="text-lg font-extrabold text-neutral-950 mt-1">₹0.00</p>
           </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">GPS Checkpoints</p>
-            <p id="empStatPings" class="text-lg font-extrabold text-slate-900 mt-1">0</p>
+          <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-3.5">
+            <p class="text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">GPS Checkpoints</p>
+            <p id="empStatPings" class="text-lg font-extrabold text-neutral-950 mt-1">0</p>
           </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Last Coordinates</p>
-            <p id="empStatCoords" class="text-xs font-bold text-slate-700 mt-1.5 truncate">Not captured</p>
+          <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-3.5">
+            <p class="text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">Last Coordinates</p>
+            <p id="empStatCoords" class="text-xs font-bold font-mono text-neutral-700 mt-1.5 truncate">Not captured</p>
           </div>
         </div>
       </div>
 
       <!-- Employee Today's Log Table -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <div class="bg-white rounded-2xl shadow-xs border border-neutral-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-neutral-200 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-base font-bold text-slate-900">My Today's Tracking Logs</h3>
-            <p class="text-xs text-slate-500">Auto-pings every 30 mins while punched in, plus manual checkpoints.</p>
+            <h3 class="text-base font-bold text-neutral-950">My Today's Tracking Logs</h3>
+            <p class="text-xs text-neutral-500">Auto-pings every 30 mins while punched in, plus manual checkpoints.</p>
           </div>
-          <button onclick="exportCsv(true)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+          <button onclick="exportCsv(true)" class="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-200 text-xs font-bold transition">
             Download My CSV
           </button>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+              <tr class="bg-neutral-50 border-b border-neutral-200 text-neutral-500 uppercase text-[11px] tracking-wider">
                 <th class="py-3 px-4">Event</th>
                 <th class="py-3 px-4">Timestamp</th>
                 <th class="py-3 px-4">Location (Lat, Lng)</th>
@@ -220,7 +272,7 @@
                 <th class="py-3 px-4">Login Hrs</th>
               </tr>
             </thead>
-            <tbody id="empLogTableBody" class="divide-y divide-slate-100"></tbody>
+            <tbody id="empLogTableBody" class="divide-y divide-neutral-100"></tbody>
           </table>
         </div>
       </div>
@@ -229,27 +281,27 @@
     <!-- ==================== ADMIN PORTAL VIEW ==================== -->
     <section id="adminSection" class="hidden space-y-6">
       <!-- Admin Header & Fuel Rate Settings -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+      <div class="bg-white rounded-2xl shadow-xs border border-neutral-200 p-5 sm:p-6">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Admin Fleet &amp; Fuel Audit Dashboard</h2>
-            <p class="text-xs text-slate-500 mt-1">Monitor daily employee login hours against the 8-hour shift target, GPS timestamps, and travel reimbursement.</p>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-neutral-950 tracking-tight">Admin Fleet &amp; Fuel Audit Dashboard</h2>
+            <p class="text-xs text-neutral-500 mt-1">Monitor registered employee accounts, 8-hour shift compliance, GPS timestamps, and travel reimbursement.</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5">
-            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-              <label for="adminFuelRateInput" class="text-xs font-semibold text-slate-700">Fuel Rate (₹/km):</label>
-              <input id="adminFuelRateInput" type="number" step="0.1" min="0" class="w-20 px-2 py-1 rounded-lg border border-slate-300 text-sm font-bold bg-white" />
-              <button onclick="updateFuelRate()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+            <div class="flex items-center gap-2 bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-2">
+              <label for="adminFuelRateInput" class="text-xs font-semibold text-neutral-700">Fuel Rate (₹/km):</label>
+              <input id="adminFuelRateInput" type="number" step="0.1" min="0" class="w-20 px-2 py-1 rounded-lg border border-neutral-300 text-sm font-bold text-neutral-950 bg-white focus:outline-none focus:ring-2 focus:ring-neutral-950" />
+              <button onclick="updateFuelRate()" class="px-3 py-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-bold transition">
                 Save
               </button>
             </div>
 
-            <button onclick="seedDemoData()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+            <button onclick="seedDemoData()" class="px-3.5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-200 text-xs font-bold transition">
               Load Sample Team Data
             </button>
 
-            <button onclick="exportCsv(false)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+            <button onclick="exportCsv(false)" class="px-4 py-2.5 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-bold shadow-xs transition">
               Export Daily CSV Report
             </button>
           </div>
@@ -257,42 +309,68 @@
 
         <!-- Admin KPI Summary Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mt-6">
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Tracked Employees</p>
-            <p id="adminStatEmployees" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-4">
+            <p class="text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">Registered Accounts</p>
+            <p id="adminStatEmployees" class="text-2xl font-extrabold text-neutral-950 mt-1">0</p>
           </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Field Distance</p>
-            <p id="adminStatKm" class="text-2xl font-extrabold text-slate-900 mt-1">0.00 km</p>
+          <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-4">
+            <p class="text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">Total Field Distance</p>
+            <p id="adminStatKm" class="text-2xl font-extrabold text-neutral-950 mt-1">0.00 km</p>
           </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Fuel Payable</p>
-            <p id="adminStatFuel" class="text-2xl font-extrabold text-emerald-700 mt-1">₹0.00</p>
+          <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-4">
+            <p class="text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">Total Fuel Payable</p>
+            <p id="adminStatFuel" class="text-2xl font-extrabold text-neutral-950 mt-1">₹0.00</p>
           </div>
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase">Avg Shift Usage (8h Target)</p>
-            <p id="adminStatAvgHrs" class="text-2xl font-extrabold text-amber-600 mt-1">0.00 hrs</p>
+          <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-4">
+            <p class="text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">Avg Shift Usage (8h Target)</p>
+            <p id="adminStatAvgHrs" class="text-2xl font-extrabold text-neutral-950 mt-1">0.00 hrs</p>
           </div>
         </div>
       </div>
 
-      <!-- Employee 8-Hour Shift & Fuel Summary Table -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <!-- Saved Unique Employee Accounts Directory (from IndexedDB) -->
+      <div class="bg-white rounded-2xl shadow-xs border border-neutral-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-neutral-200 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-base font-bold text-slate-900">Daily Employee 8-Hour Shift &amp; Fuel Summary</h3>
-            <p class="text-xs text-slate-500">Aggregated login duration, 8-hour shift compliance, total distance, and travel cost per employee.</p>
+            <h3 class="text-base font-bold text-neutral-950">Registered Employee Accounts (IndexedDB)</h3>
+            <p class="text-xs text-neutral-500">All unique employee accounts created in the portal and their saved profile details.</p>
+          </div>
+          <span id="adminEmployeeCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-neutral-100 text-neutral-800 border border-neutral-200">0 Users</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-neutral-50 border-b border-neutral-200 text-neutral-500 uppercase text-[11px] tracking-wider">
+                <th class="py-3 px-4">Employee ID</th>
+                <th class="py-3 px-4">Full Name</th>
+                <th class="py-3 px-4">Phone</th>
+                <th class="py-3 px-4">Territory / Zone</th>
+                <th class="py-3 px-4">Account Type</th>
+                <th class="py-3 px-4">Created Date</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersTableBody" class="divide-y divide-neutral-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Employee 8-Hour Shift & Fuel Summary Table -->
+      <div class="bg-white rounded-2xl shadow-xs border border-neutral-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-neutral-950">Daily Employee 8-Hour Shift &amp; Fuel Summary</h3>
+            <p class="text-xs text-neutral-500">Aggregated login duration, 8-hour shift compliance, total distance, and travel cost per employee.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input id="filterDateInput" type="date" onchange="renderAdminDashboard()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
-            <input id="filterEmpInput" type="text" oninput="renderAdminDashboard()" placeholder="Filter by Emp ID or Name..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <input id="filterDateInput" type="date" onchange="renderAdminDashboard()" class="px-3 py-2 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-neutral-950" />
+            <input id="filterEmpInput" type="text" oninput="renderAdminDashboard()" placeholder="Filter by Emp ID or Name..." class="px-3 py-2 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-xs focus:outline-none focus:ring-2 focus:ring-neutral-950" />
           </div>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+              <tr class="bg-neutral-50 border-b border-neutral-200 text-neutral-500 uppercase text-[11px] tracking-wider">
                 <th class="py-3 px-4">Date</th>
                 <th class="py-3 px-4">Employee</th>
                 <th class="py-3 px-4">Punch In</th>
@@ -303,27 +381,27 @@
                 <th class="py-3 px-4">Fuel / Travel Cost</th>
               </tr>
             </thead>
-            <tbody id="adminSummaryTableBody" class="divide-y divide-slate-100"></tbody>
+            <tbody id="adminSummaryTableBody" class="divide-y divide-neutral-100"></tbody>
           </table>
         </div>
       </div>
 
       <!-- Detailed GPS Timestamp Audit Trail -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+      <div class="bg-white rounded-2xl shadow-xs border border-neutral-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-neutral-200 flex items-center justify-between">
           <div>
-            <h3 class="text-base font-bold text-slate-900">Detailed GPS Location &amp; Timestamp Logs</h3>
-            <p class="text-xs text-slate-500">Every Punch-In, Auto-Ping, Manual Checkpoint, and Punch-Out with map coordinates.</p>
+            <h3 class="text-base font-bold text-neutral-950">Detailed GPS Location &amp; Timestamp Logs</h3>
+            <p class="text-xs text-neutral-500">Every Punch-In, Auto-Ping, Manual Checkpoint, and Punch-Out with map coordinates.</p>
           </div>
-          <button onclick="clearAllLogs()" class="text-xs font-semibold text-rose-600 hover:underline">
-            Reset All Data
+          <button onclick="clearAllLogs()" class="text-xs font-semibold text-neutral-600 hover:text-neutral-950 underline">
+            Reset All Logs
           </button>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+              <tr class="bg-neutral-50 border-b border-neutral-200 text-neutral-500 uppercase text-[11px] tracking-wider">
                 <th class="py-3 px-4">Emp ID</th>
                 <th class="py-3 px-4">Name</th>
                 <th class="py-3 px-4">Event</th>
@@ -334,7 +412,7 @@
                 <th class="py-3 px-4">Shift Hrs</th>
               </tr>
             </thead>
-            <tbody id="adminRawLogsTableBody" class="divide-y divide-slate-100"></tbody>
+            <tbody id="adminRawLogsTableBody" class="divide-y divide-neutral-100"></tbody>
           </table>
         </div>
       </div>
@@ -343,28 +421,114 @@
   </main>
 
   <script>
-    // ==================== STATE & STORAGE KEYS ====================
-    const LOGS_KEY = "ff_tracking_logs_v2";
-    const CONFIG_KEY = "ff_portal_config_v2";
-    const SESSION_KEY = "ff_active_session_v2";
+    // ==================== INDEXEDDB & STATE MANAGEMENT ====================
+    const DB_NAME = "FieldForceDB_v1";
+    const DB_VERSION = 1;
+    const STORE_USERS = "employees";
+    const STORE_LOGS = "tracking_logs";
+    const CONFIG_KEY = "ff_portal_config_v3";
+    const SESSION_KEY = "ff_active_session_v3";
     const TARGET_SHIFT_HOURS = 8.0;
 
-    // Default portal configuration
+    // In-memory hydrated caches synced with IndexedDB
+    let dbInstance = null;
+    let usersCache = [];
+    let logsCache = [];
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        if (dbInstance) return resolve(dbInstance);
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(STORE_USERS)) {
+            db.createObjectStore(STORE_USERS, { keyPath: "empId" });
+          }
+          if (!db.objectStoreNames.contains(STORE_LOGS)) {
+            const logStore = db.createObjectStore(STORE_LOGS, { keyPath: "id" });
+            logStore.createIndex("date", "date", { unique: false });
+            logStore.createIndex("empId", "empId", { unique: false });
+          }
+        };
+
+        request.onsuccess = (event) => {
+          dbInstance = event.target.result;
+          resolve(dbInstance);
+        };
+
+        request.onerror = (event) => {
+          reject(event.target.error || new Error("IndexedDB open failed."));
+        };
+      });
+    }
+
+    async function getAllFromStore(storeName) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readonly");
+        const store = tx.objectStore(storeName);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function putToStore(storeName, record) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readwrite");
+        const store = tx.objectStore(storeName);
+        const req = store.put(record);
+        req.onsuccess = () => resolve(record);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function clearStore(storeName) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readwrite");
+        const store = tx.objectStore(storeName);
+        const req = store.clear();
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function ensureDemoUserExists() {
+      const existingUsers = await getAllFromStore(STORE_USERS);
+      const demoExists = existingUsers.some((u) => u.empId === "EMP-101");
+      if (!demoExists) {
+        await putToStore(STORE_USERS, {
+          empId: "EMP-101",
+          empName: "Rahul Sharma",
+          phone: "+91 98301 11223",
+          zone: "Central & Salt Lake",
+          pin: "1234",
+          isDemo: true,
+          createdAt: new Date().toISOString()
+        });
+      }
+      usersCache = await getAllFromStore(STORE_USERS);
+      logsCache = await getAllFromStore(STORE_LOGS);
+    }
+
     function getConfig() {
       const saved = JSON.parse(localStorage.getItem(CONFIG_KEY) || "null");
-      return saved || { fuelRatePerKm: 3.5, employeePin: "1234", adminUser: "admin", adminPass: "admin123" };
+      return saved || { fuelRatePerKm: 3.5, adminUser: "admin", adminPass: "admin123" };
     }
 
     function saveConfig(cfg) {
       localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
     }
 
-    function getLogs() {
-      return JSON.parse(localStorage.getItem(LOGS_KEY) || "[]");
+    function getUsers() {
+      return usersCache;
     }
 
-    function saveLogs(logs) {
-      localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
+    function getLogs() {
+      return logsCache;
     }
 
     function getSession() {
@@ -383,9 +547,14 @@
     let autoPingInterval = null;
 
     // ==================== INITIALIZATION ====================
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("portalLinkText").textContent = window.location.href;
       document.getElementById("filterDateInput").value = getTodayDateStr();
+      try {
+        await ensureDemoUserExists();
+      } catch (err) {
+        showToast("IndexedDB warning: " + err.message, "error");
+      }
       restoreSession();
     });
 
@@ -399,13 +568,13 @@
     function showToast(message, type = "info") {
       const banner = document.getElementById("toastBanner");
       banner.textContent = message;
-      banner.className = "fixed bottom-5 right-5 left-5 sm:left-auto sm:w-96 z-50 rounded-2xl p-4 shadow-xl border text-sm font-semibold transition-all ";
+      banner.className = "fixed bottom-5 right-5 left-5 sm:left-auto sm:w-96 z-50 rounded-2xl p-4 shadow-2xl border text-sm font-semibold transition-all ";
       if (type === "error") {
-        banner.className += "bg-rose-600 text-white border-rose-700";
+        banner.className += "bg-neutral-950 text-white border-neutral-700";
       } else if (type === "success") {
-        banner.className += "bg-emerald-600 text-white border-emerald-700";
+        banner.className += "bg-neutral-900 text-white border-neutral-800";
       } else {
-        banner.className += "bg-slate-900 text-white border-slate-700";
+        banner.className += "bg-white text-neutral-950 border-neutral-300";
       }
       banner.classList.remove("hidden");
       clearTimeout(banner._hideTimer);
@@ -422,29 +591,47 @@
       showToast("Portal host link copied to clipboard!", "success");
     }
 
-    // ==================== DUAL LOGIN HANDLERS ====================
+    // ==================== DUAL LOGIN & ACCOUNT CREATION ====================
     function switchLoginTab(role) {
-      const empForm = document.getElementById("employeeLoginForm");
+      const empContainer = document.getElementById("employeeAuthContainer");
       const admForm = document.getElementById("adminLoginForm");
       const empBtn = document.getElementById("tabEmployeeBtn");
       const admBtn = document.getElementById("tabAdminBtn");
 
       if (role === "employee") {
-        empForm.classList.remove("hidden");
+        empContainer.classList.remove("hidden");
         admForm.classList.add("hidden");
-        empBtn.className = "py-2.5 px-4 rounded-xl text-sm font-bold transition bg-white text-slate-900 shadow-sm";
-        admBtn.className = "py-2.5 px-4 rounded-xl text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+        empBtn.className = "py-2.5 px-4 rounded-xl text-sm font-bold transition bg-neutral-950 text-white shadow-xs";
+        admBtn.className = "py-2.5 px-4 rounded-xl text-sm font-semibold transition text-neutral-600 hover:text-neutral-950";
       } else {
         admForm.classList.remove("hidden");
-        empForm.classList.add("hidden");
-        admBtn.className = "py-2.5 px-4 rounded-xl text-sm font-bold transition bg-white text-slate-900 shadow-sm";
-        empBtn.className = "py-2.5 px-4 rounded-xl text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+        empContainer.classList.add("hidden");
+        admBtn.className = "py-2.5 px-4 rounded-xl text-sm font-bold transition bg-neutral-950 text-white shadow-xs";
+        empBtn.className = "py-2.5 px-4 rounded-xl text-sm font-semibold transition text-neutral-600 hover:text-neutral-950";
+      }
+    }
+
+    function switchEmployeeAuthMode(mode) {
+      const loginForm = document.getElementById("employeeLoginForm");
+      const regForm = document.getElementById("employeeRegisterForm");
+      const loginTab = document.getElementById("subTabEmpLogin");
+      const regTab = document.getElementById("subTabEmpRegister");
+
+      if (mode === "login") {
+        loginForm.classList.remove("hidden");
+        regForm.classList.add("hidden");
+        loginTab.className = "py-2 px-3 rounded-lg text-xs font-bold transition bg-white text-neutral-950 shadow-2xs";
+        regTab.className = "py-2 px-3 rounded-lg text-xs font-semibold transition text-neutral-600 hover:text-neutral-950";
+      } else {
+        regForm.classList.remove("hidden");
+        loginForm.classList.add("hidden");
+        regTab.className = "py-2 px-3 rounded-lg text-xs font-bold transition bg-white text-neutral-950 shadow-2xs";
+        loginTab.className = "py-2 px-3 rounded-lg text-xs font-semibold transition text-neutral-600 hover:text-neutral-950";
       }
     }
 
     function fillEmployeeDemo() {
       document.getElementById("empLoginId").value = "EMP-101";
-      document.getElementById("empLoginName").value = "Rahul Sharma";
       document.getElementById("empLoginPin").value = "1234";
     }
 
@@ -453,26 +640,86 @@
       document.getElementById("adminPassword").value = "admin123";
     }
 
-    function handleEmployeeLogin(e) {
+    async function handleEmployeeRegister(e) {
+      e.preventDefault();
+      const empId = document.getElementById("empRegId").value.trim().toUpperCase();
+      const pin = document.getElementById("empRegPin").value.trim();
+      const empName = document.getElementById("empRegName").value.trim();
+      const phone = document.getElementById("empRegPhone").value.trim();
+      const zone = document.getElementById("empRegZone").value.trim();
+
+      if (!empId || !empName || !pin) {
+        showToast("Please complete all required account fields.", "error");
+        return;
+      }
+
+      usersCache = await getAllFromStore(STORE_USERS);
+      const alreadyExists = usersCache.some((u) => u.empId.toUpperCase() === empId);
+      if (alreadyExists) {
+        showToast(`Employee ID ${empId} is already registered. Use a unique ID or sign in.`, "error");
+        return;
+      }
+
+      const newUser = {
+        empId,
+        empName,
+        phone,
+        zone,
+        pin,
+        isDemo: false,
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        await putToStore(STORE_USERS, newUser);
+        usersCache = await getAllFromStore(STORE_USERS);
+        document.getElementById("employeeRegisterForm").reset();
+        saveSession({
+          role: "employee",
+          empId: newUser.empId,
+          empName: newUser.empName,
+          zone: newUser.zone,
+          activeShift: null
+        });
+        restoreSession();
+        showToast(`Unique account created for ${empName} (${empId}) in IndexedDB.`, "success");
+      } catch (err) {
+        showToast("Could not save account to IndexedDB: " + err.message, "error");
+      }
+    }
+
+    async function handleEmployeeLogin(e) {
       e.preventDefault();
       const empId = document.getElementById("empLoginId").value.trim().toUpperCase();
-      const empName = document.getElementById("empLoginName").value.trim();
       const pin = document.getElementById("empLoginPin").value.trim();
-      const cfg = getConfig();
 
-      if (pin !== cfg.employeePin) {
-        showToast("Invalid Employee PIN. Use 1234 for demo.", "error");
+      usersCache = await getAllFromStore(STORE_USERS);
+      const user = usersCache.find((u) => u.empId.toUpperCase() === empId);
+
+      if (!user) {
+        showToast(`No account found for ID "${empId}". Switch to "Create Unique Account" first.`, "error");
+        return;
+      }
+
+      if (user.pin !== pin) {
+        showToast("Incorrect PIN for this Employee ID.", "error");
         return;
       }
 
       const existing = getSession();
-      const activeShift = (existing && existing.role === "employee" && existing.empId === empId)
+      const activeShift = (existing && existing.role === "employee" && existing.empId === user.empId)
         ? existing.activeShift
         : null;
 
-      saveSession({ role: "employee", empId, empName, activeShift });
+      saveSession({
+        role: "employee",
+        empId: user.empId,
+        empName: user.empName,
+        zone: user.zone || "General Field",
+        activeShift
+      });
       restoreSession();
-      showToast(`Logged in as ${empName} (${empId})`, "success");
+      showToast(`Signed in as ${user.empName} (${user.empId})`, "success");
     }
 
     function handleAdminLogin(e) {
@@ -504,7 +751,7 @@
       showToast("Logged out successfully.");
     }
 
-    function restoreSession() {
+    async function restoreSession() {
       const session = getSession();
       const authSec = document.getElementById("authSection");
       const empSec = document.getElementById("employeeSection");
@@ -515,6 +762,13 @@
       empSec.classList.add("hidden");
       admSec.classList.add("hidden");
       navControls.classList.add("hidden");
+
+      try {
+        usersCache = await getAllFromStore(STORE_USERS);
+        logsCache = await getAllFromStore(STORE_LOGS);
+      } catch (err) {
+        // Fallback if IndexedDB is unavailable in restricted context
+      }
 
       if (!session) {
         authSec.classList.remove("hidden");
@@ -528,6 +782,7 @@
         document.getElementById("navRoleBadge").textContent = "EMPLOYEE";
         document.getElementById("navUserName").textContent = `${session.empName} (${session.empId})`;
         document.getElementById("empWelcomeHeading").textContent = `Hello, ${session.empName}`;
+        document.getElementById("empZonePill").textContent = session.zone || "Field Zone";
         document.getElementById("empRateDisplay").textContent = `₹${getConfig().fuelRatePerKm.toFixed(2)}/km`;
 
         if (session.activeShift) {
@@ -568,7 +823,7 @@
 
     function calculateHaversineKm(lat1, lon1, lat2, lon2) {
       const toRad = (deg) => (deg * Math.PI) / 180;
-      const R = 6371; // Earth radius in km
+      const R = 6371;
       const dLat = toRad(lat2 - lat1);
       const dLon = toRad(lon2 - lon1);
       const a =
@@ -599,7 +854,7 @@
         };
         saveSession(session);
 
-        recordTrackingEvent("PUNCH_IN", now, coords, 0, 0, note);
+        await recordTrackingEvent("PUNCH_IN", now, coords, 0, 0, note);
         document.getElementById("visitNoteInput").value = "";
         setEmployeeShiftActiveUI(true);
         startShiftClock();
@@ -635,7 +890,7 @@
         const note = isAuto ? "Auto 30-min Ping" : (noteInput.value.trim() || "Field Visit Checkpoint");
         if (!isAuto) noteInput.value = "";
 
-        recordTrackingEvent(
+        await recordTrackingEvent(
           isAuto ? "AUTO_PING" : "CHECKPOINT",
           now,
           coords,
@@ -670,7 +925,7 @@
         const totalKm = session.activeShift.cumulativeKm + legKm;
         const note = document.getElementById("visitNoteInput").value.trim() || "Shift End";
 
-        recordTrackingEvent("PUNCH_OUT", now, coords, legKm, totalKm, note);
+        await recordTrackingEvent("PUNCH_OUT", now, coords, legKm, totalKm, note);
 
         clearInterval(shiftTimerInterval);
         clearInterval(autoPingInterval);
@@ -680,13 +935,13 @@
         document.getElementById("visitNoteInput").value = "";
         setEmployeeShiftActiveUI(false);
         renderEmployeeDashboard();
-        showToast("Punched Out! Daily shift hours & fuel cost saved.", "success");
+        showToast("Punched Out! Daily shift hours & fuel cost saved to IndexedDB.", "success");
       } catch (err) {
         showToast("Location permission required to Punch Out: " + err.message, "error");
       }
     }
 
-    function recordTrackingEvent(eventType, dateObj, coords, legKm, cumulativeKm, note) {
+    async function recordTrackingEvent(eventType, dateObj, coords, legKm, cumulativeKm, note) {
       const session = getSession();
       const cfg = getConfig();
       const shiftHours = session.activeShift
@@ -697,8 +952,7 @@
       const offset = dateObj.getTimezoneOffset();
       const localDate = new Date(dateObj.getTime() - offset * 60000).toISOString().slice(0, 10);
 
-      const logs = getLogs();
-      logs.push({
+      const entry = {
         id: "LOG-" + dateObj.getTime() + "-" + Math.floor(Math.random() * 1000),
         date: localDate,
         timestamp: dateObj.toISOString(),
@@ -714,8 +968,10 @@
         fuelCost: Number(fuelCost.toFixed(2)),
         loginHours: Number(shiftHours.toFixed(2)),
         targetShiftHours: TARGET_SHIFT_HOURS
-      });
-      saveLogs(logs);
+      };
+
+      await putToStore(STORE_LOGS, entry);
+      logsCache = await getAllFromStore(STORE_LOGS);
     }
 
     function setEmployeeShiftActiveUI(isActive) {
@@ -726,13 +982,13 @@
       const dot = document.getElementById("empStatusDot");
       const badge = document.getElementById("empShiftBadge");
       if (isActive) {
-        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+        dot.className = "w-2 h-2 rounded-full bg-neutral-950 animate-pulse";
         badge.textContent = "ON DUTY • TRACKING ACTIVE";
-        badge.className = "text-xs font-bold uppercase tracking-wider text-emerald-700";
+        badge.className = "text-[11px] font-bold uppercase tracking-wider text-neutral-950";
       } else {
-        dot.className = "w-2.5 h-2.5 rounded-full bg-slate-400";
+        dot.className = "w-2 h-2 rounded-full bg-neutral-400";
         badge.textContent = "OFF DUTY";
-        badge.className = "text-xs font-bold uppercase tracking-wider text-slate-600";
+        badge.className = "text-[11px] font-bold uppercase tracking-wider text-neutral-500";
         document.getElementById("liveShiftTimer").textContent = "00:00:00";
         document.getElementById("eightHourProgressText").textContent = "0% of 8.0 hr shift";
         document.getElementById("eightHourProgressBar").style.width = "0%";
@@ -762,7 +1018,6 @@
 
     function startAutoPing() {
       clearInterval(autoPingInterval);
-      // Automatically ping GPS every 30 minutes while punched in
       autoPingInterval = setInterval(() => handleCheckpoint(true), 30 * 60 * 1000);
     }
 
@@ -786,19 +1041,19 @@
 
       const tbody = document.getElementById("empLogTableBody");
       if (myLogs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400 text-xs">No punches recorded today. Tap <strong>Punch In</strong> to begin your 8-hour shift.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-neutral-400 text-xs">No punches recorded today. Tap <strong>Punch In</strong> to begin your 8-hour shift.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = myLogs.map((row) => `
-        <tr class="hover:bg-slate-50">
+        <tr class="hover:bg-neutral-50 transition-colors">
           <td class="py-3 px-4 font-bold text-xs">${formatEventPill(row.event)}</td>
-          <td class="py-3 px-4 text-slate-700">${new Date(row.timestamp).toLocaleTimeString()}</td>
-          <td class="py-3 px-4 font-mono text-xs text-slate-600">${row.lat}, ${row.lng}</td>
-          <td class="py-3 px-4 text-slate-600">${escapeHtml(row.note || "-")}</td>
-          <td class="py-3 px-4 font-semibold">${row.legKm.toFixed(2)} / ${row.cumulativeKm.toFixed(2)} km</td>
-          <td class="py-3 px-4 font-bold text-emerald-700">₹${row.fuelCost.toFixed(2)}</td>
-          <td class="py-3 px-4 font-semibold">${row.loginHours.toFixed(2)} / 8.00h</td>
+          <td class="py-3 px-4 text-neutral-700">${new Date(row.timestamp).toLocaleTimeString()}</td>
+          <td class="py-3 px-4 font-mono text-xs text-neutral-600">${row.lat}, ${row.lng}</td>
+          <td class="py-3 px-4 text-neutral-600">${escapeHtml(row.note || "-")}</td>
+          <td class="py-3 px-4 font-semibold text-neutral-900">${row.legKm.toFixed(2)} / ${row.cumulativeKm.toFixed(2)} km</td>
+          <td class="py-3 px-4 font-bold text-neutral-950">₹${row.fuelCost.toFixed(2)}</td>
+          <td class="py-3 px-4 font-semibold text-neutral-800">${row.loginHours.toFixed(2)} / 8.00h</td>
         </tr>
       `).join("");
     }
@@ -821,6 +1076,31 @@
       const selectedDate = document.getElementById("filterDateInput").value;
       const query = document.getElementById("filterEmpInput").value.trim().toLowerCase();
       const cfg = getConfig();
+      const users = getUsers();
+
+      // Render Saved Employee Accounts Directory
+      const usersBody = document.getElementById("adminUsersTableBody");
+      document.getElementById("adminEmployeeCountBadge").textContent = `${users.length} ${users.length === 1 ? "User" : "Users"}`;
+      document.getElementById("adminStatEmployees").textContent = users.length;
+
+      if (users.length === 0) {
+        usersBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-neutral-400 text-xs">No registered employee accounts in IndexedDB yet.</td></tr>`;
+      } else {
+        usersBody.innerHTML = users.map((u) => `
+          <tr class="hover:bg-neutral-50 transition-colors">
+            <td class="py-3 px-4 font-mono font-bold text-xs text-neutral-950">${escapeHtml(u.empId)}</td>
+            <td class="py-3 px-4 font-semibold text-neutral-900">${escapeHtml(u.empName)}</td>
+            <td class="py-3 px-4 text-neutral-600">${escapeHtml(u.phone || "-")}</td>
+            <td class="py-3 px-4 text-neutral-700">${escapeHtml(u.zone || "-")}</td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${u.isDemo ? "bg-neutral-200 text-neutral-800" : "bg-neutral-950 text-white"}">
+                ${u.isDemo ? "DEMO USER" : "UNIQUE ACCOUNT"}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-neutral-500 text-xs">${u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "-"}</td>
+          </tr>
+        `).join("");
+      }
 
       let logs = getLogs();
       if (selectedDate) {
@@ -832,7 +1112,6 @@
         );
       }
 
-      // Group logs by (date + empId) to compute 8-hour shift usage and fuel cost
       const summaryMap = {};
       logs.forEach((log) => {
         const key = `${log.date}__${log.empId}`;
@@ -858,63 +1137,59 @@
 
       const summaries = Object.values(summaryMap);
 
-      // Update Admin KPIs
       const totalKm = summaries.reduce((s, r) => s + r.maxKm, 0);
       const totalFuel = totalKm * cfg.fuelRatePerKm;
       const avgHrs = summaries.length
         ? summaries.reduce((s, r) => s + r.maxHours, 0) / summaries.length
         : 0;
 
-      document.getElementById("adminStatEmployees").textContent = summaries.length;
       document.getElementById("adminStatKm").textContent = `${totalKm.toFixed(2)} km`;
       document.getElementById("adminStatFuel").textContent = `₹${totalFuel.toFixed(2)}`;
       document.getElementById("adminStatAvgHrs").textContent = `${avgHrs.toFixed(2)} hrs`;
 
-      // Render Summary Table
       const summaryBody = document.getElementById("adminSummaryTableBody");
       if (summaries.length === 0) {
-        summaryBody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400 text-xs">No tracking records found for the selected filter. Click <strong>Load Sample Team Data</strong> to preview.</td></tr>`;
+        summaryBody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-neutral-400 text-xs">No tracking records found for the selected filter. Click <strong>Load Sample Team Data</strong> to preview.</td></tr>`;
       } else {
         summaryBody.innerHTML = summaries.map((s) => {
           const fuelPayable = s.maxKm * cfg.fuelRatePerKm;
           const pct8h = Math.round((s.maxHours / TARGET_SHIFT_HOURS) * 100);
           const statusHtml = s.maxHours >= TARGET_SHIFT_HOURS
-            ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Full 8h (${pct8h}%)</span>`
-            : `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Partial (${pct8h}%)</span>`;
+            ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-neutral-950 text-white">Full 8h (${pct8h}%)</span>`
+            : `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-neutral-100 text-neutral-800 border border-neutral-300">Partial (${pct8h}%)</span>`;
 
           return `
-            <tr class="hover:bg-slate-50">
-              <td class="py-3 px-4 font-medium">${s.date}</td>
+            <tr class="hover:bg-neutral-50 transition-colors">
+              <td class="py-3 px-4 font-medium text-neutral-700">${s.date}</td>
               <td class="py-3 px-4">
-                <p class="font-bold text-slate-900">${escapeHtml(s.empName)}</p>
-                <p class="text-[11px] text-slate-500">${escapeHtml(s.empId)}</p>
+                <p class="font-bold text-neutral-950">${escapeHtml(s.empName)}</p>
+                <p class="text-[11px] text-neutral-500 font-mono">${escapeHtml(s.empId)}</p>
               </td>
-              <td class="py-3 px-4">${new Date(s.firstTs).toLocaleTimeString()}</td>
-              <td class="py-3 px-4">${s.hasPunchOut ? new Date(s.lastTs).toLocaleTimeString() : '<span class="text-emerald-600 font-semibold">Active Shift</span>'}</td>
-              <td class="py-3 px-4 font-bold">${s.maxHours.toFixed(2)} / 8.00 hrs</td>
+              <td class="py-3 px-4 text-neutral-700">${new Date(s.firstTs).toLocaleTimeString()}</td>
+              <td class="py-3 px-4 text-neutral-700">${s.hasPunchOut ? new Date(s.lastTs).toLocaleTimeString() : '<span class="text-neutral-950 font-bold underline">Active Shift</span>'}</td>
+              <td class="py-3 px-4 font-bold text-neutral-950">${s.maxHours.toFixed(2)} / 8.00 hrs</td>
               <td class="py-3 px-4">${statusHtml}</td>
-              <td class="py-3 px-4 font-semibold">${s.maxKm.toFixed(2)} km</td>
-              <td class="py-3 px-4 font-extrabold text-emerald-700">₹${fuelPayable.toFixed(2)}</td>
+              <td class="py-3 px-4 font-semibold text-neutral-800">${s.maxKm.toFixed(2)} km</td>
+              <td class="py-3 px-4 font-extrabold text-neutral-950">₹${fuelPayable.toFixed(2)}</td>
             </tr>
           `;
         }).join("");
       }
 
-      // Render Raw Logs Table
       const rawBody = document.getElementById("adminRawLogsTableBody");
       if (logs.length === 0) {
-        rawBody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400 text-xs">No GPS checkpoint logs available.</td></tr>`;
+        rawBody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-neutral-400 text-xs">No GPS checkpoint logs available.</td></tr>`;
       } else {
         rawBody.innerHTML = logs.slice().reverse().map((r) => `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4 font-bold">${escapeHtml(r.empId)}</td>
-            <td class="py-2.5 px-4">${escapeHtml(r.empName)}</td>
+          <tr class="hover:bg-neutral-50 transition-colors">
+            <td class="py-2.5 px-4 font-bold font-mono text-xs text-neutral-950">${escapeHtml(r.empId)}</td>
+            <td class="py-2.5 px-4 text-neutral-800">${escapeHtml(r.empName)}</td>
             <td class="py-2.5 px-4">${formatEventPill(r.event)}</td>
-            <td class="py-2.5 px-4 text-slate-600">${new Date(r.timestamp).toLocaleString()}</td>
-            <td class="py-2.5 px-4 font-mono text-xs">${r.lat}, ${r.lng}</td>
-            <td class="py-2.5 px-4">${r.cumulativeKm.toFixed(2)} km</td>
-            <td class="py-2.5 px-4 font-semibold text-emerald-700">₹${(r.cumulativeKm * cfg.fuelRatePerKm).toFixed(2)}</td>
-            <td class="py-2.5 px-4">${r.loginHours.toFixed(2)}h</td>
+            <td class="py-2.5 px-4 text-neutral-600">${new Date(r.timestamp).toLocaleString()}</td>
+            <td class="py-2.5 px-4 font-mono text-xs text-neutral-700">${r.lat}, ${r.lng}</td>
+            <td class="py-2.5 px-4 text-neutral-800">${r.cumulativeKm.toFixed(2)} km</td>
+            <td class="py-2.5 px-4 font-bold text-neutral-950">₹${(r.cumulativeKm * cfg.fuelRatePerKm).toFixed(2)}</td>
+            <td class="py-2.5 px-4 text-neutral-800">${r.loginHours.toFixed(2)}h</td>
           </tr>
         `).join("");
       }
@@ -999,10 +1274,20 @@
     }
 
     // ==================== SAMPLE DATA & HELPERS ====================
-    function seedDemoData() {
+    async function seedDemoData() {
       const today = getTodayDateStr();
       const cfg = getConfig();
       const baseTime = new Date(`${today}T09:30:00`).getTime();
+
+      await putToStore(STORE_USERS, {
+        empId: "EMP-102",
+        empName: "Priya Nair",
+        phone: "+91 98302 44556",
+        zone: "North & Airport Zone",
+        pin: "1234",
+        isDemo: true,
+        createdAt: new Date().toISOString()
+      });
 
       const sampleLogs = [
         {
@@ -1042,27 +1327,32 @@
         }
       ];
 
-      const existing = getLogs();
-      saveLogs([...existing, ...sampleLogs]);
+      for (const item of sampleLogs) {
+        await putToStore(STORE_LOGS, item);
+      }
+
+      usersCache = await getAllFromStore(STORE_USERS);
+      logsCache = await getAllFromStore(STORE_LOGS);
       renderAdminDashboard();
-      showToast("Sample team shift & fuel records loaded!", "success");
+      showToast("Sample team accounts & shift logs saved to IndexedDB!", "success");
     }
 
-    function clearAllLogs() {
-      localStorage.removeItem(LOGS_KEY);
+    async function clearAllLogs() {
+      await clearStore(STORE_LOGS);
+      logsCache = [];
       renderAdminDashboard();
-      showToast("All tracking logs cleared.");
+      showToast("All tracking logs cleared from IndexedDB.");
     }
 
     function formatEventPill(event) {
       const map = {
-        PUNCH_IN: "bg-emerald-100 text-emerald-800",
-        PUNCH_OUT: "bg-rose-100 text-rose-800",
-        CHECKPOINT: "bg-sky-100 text-sky-800",
-        AUTO_PING: "bg-slate-200 text-slate-700"
+        PUNCH_IN: "bg-neutral-950 text-white",
+        PUNCH_OUT: "bg-white text-neutral-950 border border-neutral-950",
+        CHECKPOINT: "bg-neutral-200 text-neutral-900",
+        AUTO_PING: "bg-neutral-100 text-neutral-600 border border-neutral-200"
       };
-      const cls = map[event] || "bg-slate-100 text-slate-800";
-      return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${cls}">${event}</span>`;
+      const cls = map[event] || "bg-neutral-100 text-neutral-800";
+      return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide ${cls}">${event}</span>`;
     }
 
     function escapeHtml(str) {

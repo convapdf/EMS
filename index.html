@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    /* Monochrome UI typography with tabular figures for timers, distances, and currency */
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       font-variant-numeric: tabular-nums;
@@ -23,59 +24,49 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-white text-neutral-950 flex items-center justify-center font-extrabold text-sm tracking-tight">
-          FF
+          ems
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight text-white">FieldForce Tracker</h1>
-          <p class="text-[11px] text-neutral-400">8-Hr Shift, GPS Checkpoints &amp; Fuel Allowance Portal</p>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight text-white">Employee Management Sytem</h1>
+          <p class="text-[11px] text-neutral-400"><I>@ ConvaPDF.</I></p>
         </div>
       </div>
 
       <div id="navUserControls" class="hidden flex items-center gap-3">
         <span id="navRoleBadge" class="text-[11px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full bg-neutral-900 border border-neutral-700 text-neutral-200"></span>
         <span id="navUserName" class="text-xs sm:text-sm font-medium text-neutral-200"></span>
-        <button onclick="logout()" class="text-xs font-semibold bg-neutral-800 hover:bg-white hover:text-neutral-950 text-neutral-100 border border-neutral-700 px-3.5 py-2 rounded-xl transition">
+        <button type="button" onclick="logout()" class="text-xs font-semibold bg-neutral-800 hover:bg-white hover:text-neutral-950 text-neutral-100 border border-neutral-700 px-3.5 py-2 rounded-xl transition">
           Logout
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Toast / Status Notification Banner -->
+  <!-- Toast / Status Notification Banner (Replaces browser alert/confirm) -->
   <div id="toastBanner" class="hidden fixed bottom-5 right-5 left-5 sm:left-auto sm:w-96 z-50 rounded-2xl p-4 shadow-2xl border text-sm font-medium transition-all"></div>
 
   <!-- Main Content Container -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
-    <!-- ==================== AUTH / DUAL LOGIN & ACCOUNT CREATION VIEW ==================== -->
+    <!-- ==================== AUTH / DUAL LOGIN VIEW ==================== -->
     <section id="authSection" class="max-w-lg mx-auto mt-2 sm:mt-6">
       <div class="bg-white rounded-2xl shadow-xs border border-neutral-200 overflow-hidden">
         <!-- Role Switcher Tabs -->
         <div class="grid grid-cols-2 bg-neutral-100 p-1.5 gap-1.5 border-b border-neutral-200">
-          <button id="tabEmployeeBtn" onclick="switchLoginTab('employee')" class="py-2.5 px-4 rounded-xl text-sm font-bold transition bg-neutral-950 text-white shadow-xs">
-            Employee Portal
+          <button type="button" id="tabEmployeeBtn" onclick="switchLoginTab('employee')" class="py-2.5 px-4 rounded-xl text-sm font-bold transition bg-neutral-950 text-white shadow-xs">
+            Employee Login
           </button>
-          <button id="tabAdminBtn" onclick="switchLoginTab('admin')" class="py-2.5 px-4 rounded-xl text-sm font-semibold transition text-neutral-600 hover:text-neutral-950">
+          <button type="button" id="tabAdminBtn" onclick="switchLoginTab('admin')" class="py-2.5 px-4 rounded-xl text-sm font-semibold transition text-neutral-600 hover:text-neutral-950">
             Admin Login
           </button>
         </div>
 
-        <!-- Employee Sub-Mode Switcher (Sign In vs Create Unique Account) -->
+        <!-- Employee Sign In Form (Employee IDs are provisioned by Operations Admin) -->
         <div id="employeeAuthContainer" class="p-6">
-          <div class="grid grid-cols-2 bg-neutral-100 p-1 rounded-xl border border-neutral-200 mb-5">
-            <button type="button" id="subTabEmpLogin" onclick="switchEmployeeAuthMode('login')" class="py-2 px-3 rounded-lg text-xs font-bold transition bg-white text-neutral-950 shadow-2xs">
-              Existing Employee Sign In
-            </button>
-            <button type="button" id="subTabEmpRegister" onclick="switchEmployeeAuthMode('register')" class="py-2 px-3 rounded-lg text-xs font-semibold transition text-neutral-600 hover:text-neutral-950">
-              Create Unique Account
-            </button>
-          </div>
-
-          <!-- Existing Employee Sign In Form -->
           <form id="employeeLoginForm" onsubmit="handleEmployeeLogin(event)" class="space-y-4">
             <div>
-              <h2 class="text-xl font-bold text-neutral-950 tracking-tight">Field Sales Sign In</h2>
-              <p class="text-xs text-neutral-500 mt-1">Sign in with your unique Employee ID and PIN to start your 8-hour shift.</p>
+              <h2 class="text-xl font-bold text-neutral-950 tracking-tight">Sign In</h2>
+              <p class="text-xs text-neutral-500 mt-1">Sign in with your Admin-issued Employee ID and PIN</p>
             </div>
 
             <div>
@@ -85,56 +76,14 @@
 
             <div>
               <label class="block text-xs font-semibold text-neutral-700 mb-1.5">Employee PIN / Passcode</label>
-              <input id="empLoginPin" type="password" required placeholder="Enter 4–8 digit PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:border-neutral-950" />
+              <input id="empLoginPin" type="password" required placeholder="Enter 4–10 digit PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:border-neutral-950" />
             </div>
 
             <button type="submit" class="w-full py-3 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-white font-bold text-sm transition shadow-xs">
               Access Employee Portal
             </button>
 
-            <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-3 text-xs text-neutral-600 flex items-center justify-between gap-2">
-              <span>Demo Account: <strong class="text-neutral-900">EMP-101</strong> / PIN <strong class="text-neutral-900">1234</strong></span>
-              <button type="button" onclick="fillEmployeeDemo()" class="text-neutral-950 font-bold underline hover:text-neutral-600">Auto-fill</button>
-            </div>
-          </form>
-
-          <!-- Unique Employee Account Creation Form (Persisted in IndexedDB) -->
-          <form id="employeeRegisterForm" onsubmit="handleEmployeeRegister(event)" class="hidden space-y-3.5">
-            <div>
-              <h2 class="text-xl font-bold text-neutral-950 tracking-tight">Create Unique Employee Account</h2>
-              <p class="text-xs text-neutral-500 mt-1">Profile details are saved in IndexedDB and synced to the Admin Dashboard.</p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-neutral-700 mb-1">Unique Employee ID</label>
-                <input id="empRegId" type="text" required placeholder="e.g., EMP-205" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:border-neutral-950" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-neutral-700 mb-1">Set Personal PIN</label>
-                <input id="empRegPin" type="password" minlength="4" maxlength="10" required placeholder="4+ digits (e.g. 5678)" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:border-neutral-950" />
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-neutral-700 mb-1">Full Name</label>
-              <input id="empRegName" type="text" required placeholder="e.g., Ananya Chatterjee" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:border-neutral-950" />
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-neutral-700 mb-1">Mobile Number</label>
-                <input id="empRegPhone" type="tel" required placeholder="e.g., +91 98300 00000" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:border-neutral-950" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-neutral-700 mb-1">Assigned Territory / Zone</label>
-                <input id="empRegZone" type="text" required placeholder="e.g., South Kolkata" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:border-neutral-950" />
-              </div>
-            </div>
-
-            <button type="submit" class="w-full py-3 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-white font-bold text-sm transition shadow-xs">
-              Create Account &amp; Sign In
-            </button>
+            
           </form>
         </div>
 
@@ -142,7 +91,7 @@
         <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="hidden p-6 space-y-4">
           <div>
             <h2 class="text-xl font-bold text-neutral-950 tracking-tight">Admin Console Sign In</h2>
-            <p class="text-xs text-neutral-500 mt-1">View registered employees, fuel rates, 8-hour shift usage, and export daily CSV reports.</p>
+            <p class="text-xs text-neutral-500 mt-1">Create or delete employee accounts, set fuel rates, monitor 8-hour shifts, and export CSV reports.</p>
           </div>
 
           <div>
@@ -166,17 +115,7 @@
         </form>
       </div>
 
-      <!-- Shareable Host Link Info Box -->
-      <div class="mt-4 bg-white border border-neutral-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div>
-          <p class="text-xs font-bold text-neutral-900">Portal Host Link &amp; Storage Engine</p>
-          <p id="portalLinkText" class="text-xs text-neutral-500 break-all mt-0.5"></p>
-          <p class="text-[11px] text-neutral-400 mt-1">Storage: Browser IndexedDB (<code class="font-mono text-neutral-700">FieldForceDB_v1</code>)</p>
-        </div>
-        <button onclick="copyPortalLink()" class="shrink-0 px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-200 text-xs font-semibold transition">
-          Copy Link
-        </button>
-      </div>
+     
     </section>
 
     <!-- ==================== EMPLOYEE PORTAL VIEW ==================== -->
@@ -185,7 +124,7 @@
       <div class="bg-white rounded-2xl shadow-xs border border-neutral-200 p-5 sm:p-6">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-neutral-100">
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <span id="empStatusDot" class="w-2 h-2 rounded-full bg-neutral-400"></span>
               <span id="empShiftBadge" class="text-[11px] font-bold uppercase tracking-wider text-neutral-500">OFF DUTY</span>
               <span id="empZonePill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-700 border border-neutral-200"></span>
@@ -215,13 +154,13 @@
             <input id="visitNoteInput" type="text" placeholder="Client / Route note (optional, e.g. Park Street Client)" class="w-full px-3.5 py-3 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:border-neutral-950" />
           </div>
           <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <button id="btnPunchIn" onclick="handlePunchIn()" class="py-3 px-4 rounded-xl bg-neutral-950 hover:bg-neutral-800 disabled:opacity-35 disabled:cursor-not-allowed text-white font-bold text-sm transition shadow-xs">
+            <button type="button" id="btnPunchIn" onclick="handlePunchIn()" class="py-3 px-4 rounded-xl bg-neutral-950 hover:bg-neutral-800 disabled:opacity-35 disabled:cursor-not-allowed text-white font-bold text-sm transition shadow-xs">
               Punch In
             </button>
-            <button id="btnLogPoint" onclick="handleCheckpoint()" disabled class="py-3 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-200 disabled:opacity-35 disabled:cursor-not-allowed text-neutral-950 border border-neutral-300 font-bold text-sm transition">
+            <button type="button" id="btnLogPoint" onclick="handleCheckpoint()" disabled class="py-3 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-200 disabled:opacity-35 disabled:cursor-not-allowed text-neutral-950 border border-neutral-300 font-bold text-sm transition">
               Log Location
             </button>
-            <button id="btnPunchOut" onclick="handlePunchOut()" disabled class="py-3 px-4 rounded-xl bg-white hover:bg-neutral-100 disabled:opacity-35 disabled:cursor-not-allowed text-neutral-950 border-2 border-neutral-950 font-bold text-sm transition">
+            <button type="button" id="btnPunchOut" onclick="handlePunchOut()" disabled class="py-3 px-4 rounded-xl bg-white hover:bg-neutral-100 disabled:opacity-35 disabled:cursor-not-allowed text-neutral-950 border-2 border-neutral-950 font-bold text-sm transition">
               Punch Out
             </button>
           </div>
@@ -255,7 +194,7 @@
             <h3 class="text-base font-bold text-neutral-950">My Today's Tracking Logs</h3>
             <p class="text-xs text-neutral-500">Auto-pings every 30 mins while punched in, plus manual checkpoints.</p>
           </div>
-          <button onclick="exportCsv(true)" class="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-200 text-xs font-bold transition">
+          <button type="button" onclick="exportCsv(true)" class="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-200 text-xs font-bold transition">
             Download My CSV
           </button>
         </div>
@@ -285,23 +224,23 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <h2 class="text-xl sm:text-2xl font-extrabold text-neutral-950 tracking-tight">Admin Fleet &amp; Fuel Audit Dashboard</h2>
-            <p class="text-xs text-neutral-500 mt-1">Monitor registered employee accounts, 8-hour shift compliance, GPS timestamps, and travel reimbursement.</p>
+            <p class="text-xs text-neutral-500 mt-1">Manage employee IDs, fuel rates, 8-hour shift compliance, GPS timestamps, and travel reimbursement.</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2.5">
             <div class="flex items-center gap-2 bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-2">
               <label for="adminFuelRateInput" class="text-xs font-semibold text-neutral-700">Fuel Rate (₹/km):</label>
               <input id="adminFuelRateInput" type="number" step="0.1" min="0" class="w-20 px-2 py-1 rounded-lg border border-neutral-300 text-sm font-bold text-neutral-950 bg-white focus:outline-none focus:ring-2 focus:ring-neutral-950" />
-              <button onclick="updateFuelRate()" class="px-3 py-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-bold transition">
+              <button type="button" onclick="updateFuelRate()" class="px-3 py-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-bold transition">
                 Save
               </button>
             </div>
 
-            <button onclick="seedDemoData()" class="px-3.5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-200 text-xs font-bold transition">
+            <button type="button" onclick="seedDemoData()" class="px-3.5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-200 text-xs font-bold transition">
               Load Sample Team Data
             </button>
 
-            <button onclick="exportCsv(false)" class="px-4 py-2.5 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-bold shadow-xs transition">
+            <button type="button" onclick="exportCsv(false)" class="px-4 py-2.5 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-bold shadow-xs transition">
               Export Daily CSV Report
             </button>
           </div>
@@ -328,15 +267,43 @@
         </div>
       </div>
 
-      <!-- Saved Unique Employee Accounts Directory (from IndexedDB) -->
+      <!-- Saved Unique Employee Accounts Directory + Add/Delete Controls (IndexedDB) -->
       <div class="bg-white rounded-2xl shadow-xs border border-neutral-200 overflow-hidden">
         <div class="px-5 py-4 border-b border-neutral-200 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base font-bold text-neutral-950">Registered Employee Accounts (IndexedDB)</h3>
-            <p class="text-xs text-neutral-500">All unique employee accounts created in the portal and their saved profile details.</p>
+            <p class="text-xs text-neutral-500">Operations Admin can create unique employee IDs or delete accounts directly in IndexedDB.</p>
           </div>
           <span id="adminEmployeeCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-neutral-100 text-neutral-800 border border-neutral-200">0 Users</span>
         </div>
+
+        <!-- Admin Create Unique Employee Account Form -->
+        <form id="adminAddEmployeeForm" onsubmit="handleAdminAddEmployee(event)" class="p-5 bg-neutral-50/70 border-b border-neutral-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-1">Unique Emp ID</label>
+            <input id="admNewEmpId" type="text" required placeholder="e.g., EMP-205" class="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-white text-neutral-950 text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-neutral-950" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-1">Full Name</label>
+            <input id="admNewEmpName" type="text" required placeholder="e.g., Ananya Chatterjee" class="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-white text-neutral-950 text-xs focus:outline-none focus:ring-2 focus:ring-neutral-950" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-1">Phone Number</label>
+            <input id="admNewEmpPhone" type="tel" required placeholder="+91 98300 00000" class="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-white text-neutral-950 text-xs focus:outline-none focus:ring-2 focus:ring-neutral-950" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-1">Territory / Zone</label>
+            <input id="admNewEmpZone" type="text" required placeholder="e.g., South Kolkata" class="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-white text-neutral-950 text-xs focus:outline-none focus:ring-2 focus:ring-neutral-950" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-1">Set PIN</label>
+            <input id="admNewEmpPin" type="text" minlength="4" maxlength="10" required placeholder="e.g., 5678" class="w-full px-3 py-2 rounded-xl border border-neutral-300 bg-white text-neutral-950 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-neutral-950" />
+          </div>
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-white text-xs font-bold transition shadow-xs">
+            + Add Employee
+          </button>
+        </form>
+
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
@@ -345,8 +312,10 @@
                 <th class="py-3 px-4">Full Name</th>
                 <th class="py-3 px-4">Phone</th>
                 <th class="py-3 px-4">Territory / Zone</th>
+                <th class="py-3 px-4">PIN</th>
                 <th class="py-3 px-4">Account Type</th>
                 <th class="py-3 px-4">Created Date</th>
+                <th class="py-3 px-4 text-right">Action</th>
               </tr>
             </thead>
             <tbody id="adminUsersTableBody" class="divide-y divide-neutral-100"></tbody>
@@ -393,7 +362,7 @@
             <h3 class="text-base font-bold text-neutral-950">Detailed GPS Location &amp; Timestamp Logs</h3>
             <p class="text-xs text-neutral-500">Every Punch-In, Auto-Ping, Manual Checkpoint, and Punch-Out with map coordinates.</p>
           </div>
-          <button onclick="clearAllLogs()" class="text-xs font-semibold text-neutral-600 hover:text-neutral-950 underline">
+          <button type="button" onclick="clearAllLogs()" class="text-xs font-semibold text-neutral-600 hover:text-neutral-950 underline">
             Reset All Logs
           </button>
         </div>
@@ -421,20 +390,27 @@
   </main>
 
   <script>
-    // ==================== INDEXEDDB & STATE MANAGEMENT ====================
+    // ==================== INDEXEDDB & STATE MANAGEMENT (ZERO LOCALSTORAGE) ====================
     const DB_NAME = "FieldForceDB_v1";
-    const DB_VERSION = 1;
+    const DB_VERSION = 2;
     const STORE_USERS = "employees";
     const STORE_LOGS = "tracking_logs";
-    const CONFIG_KEY = "ff_portal_config_v3";
-    const SESSION_KEY = "ff_active_session_v3";
+    const STORE_META = "portal_meta";
+    const META_CONFIG_KEY = "portal_config";
+    const META_SESSION_KEY = "active_session";
     const TARGET_SHIFT_HOURS = 8.0;
 
-    // In-memory hydrated caches synced with IndexedDB
+    // In-memory hydrated caches backed 100% by IndexedDB
     let dbInstance = null;
     let usersCache = [];
     let logsCache = [];
+    let configCache = { fuelRatePerKm: 3.5, adminUser: "admin", adminPass: "admin123" };
+    let sessionCache = null;
 
+    /**
+     * Opens and initializes the IndexedDB database with object stores for
+     * employees, tracking_logs, and portal_meta (config + active session).
+     */
     function openDatabase() {
       return new Promise((resolve, reject) => {
         if (dbInstance) return resolve(dbInstance);
@@ -449,6 +425,9 @@
             const logStore = db.createObjectStore(STORE_LOGS, { keyPath: "id" });
             logStore.createIndex("date", "date", { unique: false });
             logStore.createIndex("empId", "empId", { unique: false });
+          }
+          if (!db.objectStoreNames.contains(STORE_META)) {
+            db.createObjectStore(STORE_META, { keyPath: "key" });
           }
         };
 
@@ -474,6 +453,17 @@
       });
     }
 
+    async function getFromStore(storeName, key) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readonly");
+        const store = tx.objectStore(storeName);
+        const req = store.get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
     async function putToStore(storeName, record) {
       const db = await openDatabase();
       return new Promise((resolve, reject) => {
@@ -481,6 +471,17 @@
         const store = tx.objectStore(storeName);
         const req = store.put(record);
         req.onsuccess = () => resolve(record);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteFromStore(storeName, key) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, "readwrite");
+        const store = tx.objectStore(storeName);
+        const req = store.delete(key);
+        req.onsuccess = () => resolve();
         req.onerror = () => reject(req.error);
       });
     }
@@ -496,7 +497,20 @@
       });
     }
 
-    async function ensureDemoUserExists() {
+    /**
+     * Hydrates config, session, demo user, and tracking logs from IndexedDB on load.
+     */
+    async function hydrateIndexedDBState() {
+      const savedConfig = await getFromStore(STORE_META, META_CONFIG_KEY);
+      if (savedConfig && savedConfig.value) {
+        configCache = savedConfig.value;
+      } else {
+        await putToStore(STORE_META, { key: META_CONFIG_KEY, value: configCache });
+      }
+
+      const savedSession = await getFromStore(STORE_META, META_SESSION_KEY);
+      sessionCache = savedSession ? savedSession.value : null;
+
       const existingUsers = await getAllFromStore(STORE_USERS);
       const demoExists = existingUsers.some((u) => u.empId === "EMP-101");
       if (!demoExists) {
@@ -510,17 +524,18 @@
           createdAt: new Date().toISOString()
         });
       }
+
       usersCache = await getAllFromStore(STORE_USERS);
       logsCache = await getAllFromStore(STORE_LOGS);
     }
 
     function getConfig() {
-      const saved = JSON.parse(localStorage.getItem(CONFIG_KEY) || "null");
-      return saved || { fuelRatePerKm: 3.5, adminUser: "admin", adminPass: "admin123" };
+      return configCache;
     }
 
-    function saveConfig(cfg) {
-      localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+    async function saveConfig(cfg) {
+      configCache = cfg;
+      await putToStore(STORE_META, { key: META_CONFIG_KEY, value: cfg });
     }
 
     function getUsers() {
@@ -532,14 +547,15 @@
     }
 
     function getSession() {
-      return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      return sessionCache;
     }
 
-    function saveSession(session) {
+    async function saveSession(session) {
+      sessionCache = session;
       if (session) {
-        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        await putToStore(STORE_META, { key: META_SESSION_KEY, value: session });
       } else {
-        localStorage.removeItem(SESSION_KEY);
+        await deleteFromStore(STORE_META, META_SESSION_KEY);
       }
     }
 
@@ -551,11 +567,11 @@
       document.getElementById("portalLinkText").textContent = window.location.href;
       document.getElementById("filterDateInput").value = getTodayDateStr();
       try {
-        await ensureDemoUserExists();
+        await hydrateIndexedDBState();
       } catch (err) {
         showToast("IndexedDB warning: " + err.message, "error");
       }
-      restoreSession();
+      await restoreSession();
     });
 
     function getTodayDateStr() {
@@ -591,7 +607,7 @@
       showToast("Portal host link copied to clipboard!", "success");
     }
 
-    // ==================== DUAL LOGIN & ACCOUNT CREATION ====================
+    // ==================== DUAL LOGIN & ADMIN ACCOUNT MANAGEMENT ====================
     function switchLoginTab(role) {
       const empContainer = document.getElementById("employeeAuthContainer");
       const admForm = document.getElementById("adminLoginForm");
@@ -611,25 +627,6 @@
       }
     }
 
-    function switchEmployeeAuthMode(mode) {
-      const loginForm = document.getElementById("employeeLoginForm");
-      const regForm = document.getElementById("employeeRegisterForm");
-      const loginTab = document.getElementById("subTabEmpLogin");
-      const regTab = document.getElementById("subTabEmpRegister");
-
-      if (mode === "login") {
-        loginForm.classList.remove("hidden");
-        regForm.classList.add("hidden");
-        loginTab.className = "py-2 px-3 rounded-lg text-xs font-bold transition bg-white text-neutral-950 shadow-2xs";
-        regTab.className = "py-2 px-3 rounded-lg text-xs font-semibold transition text-neutral-600 hover:text-neutral-950";
-      } else {
-        regForm.classList.remove("hidden");
-        loginForm.classList.add("hidden");
-        regTab.className = "py-2 px-3 rounded-lg text-xs font-bold transition bg-white text-neutral-950 shadow-2xs";
-        loginTab.className = "py-2 px-3 rounded-lg text-xs font-semibold transition text-neutral-600 hover:text-neutral-950";
-      }
-    }
-
     function fillEmployeeDemo() {
       document.getElementById("empLoginId").value = "EMP-101";
       document.getElementById("empLoginPin").value = "1234";
@@ -640,23 +637,26 @@
       document.getElementById("adminPassword").value = "admin123";
     }
 
-    async function handleEmployeeRegister(e) {
+    /**
+     * Admin-only handler to create a unique employee account in IndexedDB.
+     */
+    async function handleAdminAddEmployee(e) {
       e.preventDefault();
-      const empId = document.getElementById("empRegId").value.trim().toUpperCase();
-      const pin = document.getElementById("empRegPin").value.trim();
-      const empName = document.getElementById("empRegName").value.trim();
-      const phone = document.getElementById("empRegPhone").value.trim();
-      const zone = document.getElementById("empRegZone").value.trim();
+      const empId = document.getElementById("admNewEmpId").value.trim().toUpperCase();
+      const empName = document.getElementById("admNewEmpName").value.trim();
+      const phone = document.getElementById("admNewEmpPhone").value.trim();
+      const zone = document.getElementById("admNewEmpZone").value.trim();
+      const pin = document.getElementById("admNewEmpPin").value.trim();
 
       if (!empId || !empName || !pin) {
-        showToast("Please complete all required account fields.", "error");
+        showToast("Please enter a unique Employee ID, Name, and PIN.", "error");
         return;
       }
 
       usersCache = await getAllFromStore(STORE_USERS);
       const alreadyExists = usersCache.some((u) => u.empId.toUpperCase() === empId);
       if (alreadyExists) {
-        showToast(`Employee ID ${empId} is already registered. Use a unique ID or sign in.`, "error");
+        showToast(`Employee ID ${empId} already exists in IndexedDB.`, "error");
         return;
       }
 
@@ -673,18 +673,31 @@
       try {
         await putToStore(STORE_USERS, newUser);
         usersCache = await getAllFromStore(STORE_USERS);
-        document.getElementById("employeeRegisterForm").reset();
-        saveSession({
-          role: "employee",
-          empId: newUser.empId,
-          empName: newUser.empName,
-          zone: newUser.zone,
-          activeShift: null
-        });
-        restoreSession();
-        showToast(`Unique account created for ${empName} (${empId}) in IndexedDB.`, "success");
+        document.getElementById("adminAddEmployeeForm").reset();
+        renderAdminDashboard();
+        showToast(`Created employee ID ${empId} (${empName}) in IndexedDB.`, "success");
       } catch (err) {
-        showToast("Could not save account to IndexedDB: " + err.message, "error");
+        showToast("Could not save employee to IndexedDB: " + err.message, "error");
+      }
+    }
+
+    /**
+     * Admin-only handler to delete an employee account from IndexedDB.
+     */
+    async function handleAdminDeleteEmployee(empId) {
+      const currentSession = getSession();
+      if (currentSession && currentSession.role === "employee" && currentSession.empId === empId) {
+        showToast("Cannot delete an employee while their shift session is active.", "error");
+        return;
+      }
+
+      try {
+        await deleteFromStore(STORE_USERS, empId);
+        usersCache = await getAllFromStore(STORE_USERS);
+        renderAdminDashboard();
+        showToast(`Deleted employee account ${empId} from IndexedDB.`, "success");
+      } catch (err) {
+        showToast("Could not delete employee from IndexedDB: " + err.message, "error");
       }
     }
 
@@ -697,7 +710,7 @@
       const user = usersCache.find((u) => u.empId.toUpperCase() === empId);
 
       if (!user) {
-        showToast(`No account found for ID "${empId}". Switch to "Create Unique Account" first.`, "error");
+        showToast(`No account found for ID "${empId}". Ask Operations Admin to create your ID.`, "error");
         return;
       }
 
@@ -711,18 +724,18 @@
         ? existing.activeShift
         : null;
 
-      saveSession({
+      await saveSession({
         role: "employee",
         empId: user.empId,
         empName: user.empName,
         zone: user.zone || "General Field",
         activeShift
       });
-      restoreSession();
+      await restoreSession();
       showToast(`Signed in as ${user.empName} (${user.empId})`, "success");
     }
 
-    function handleAdminLogin(e) {
+    async function handleAdminLogin(e) {
       e.preventDefault();
       const user = document.getElementById("adminUsername").value.trim();
       const pass = document.getElementById("adminPassword").value.trim();
@@ -733,12 +746,12 @@
         return;
       }
 
-      saveSession({ role: "admin", adminName: "Operations Admin" });
-      restoreSession();
+      await saveSession({ role: "admin", adminName: "Operations Admin" });
+      await restoreSession();
       showToast("Admin console unlocked.", "success");
     }
 
-    function logout() {
+    async function logout() {
       const session = getSession();
       if (session && session.role === "employee" && session.activeShift) {
         showToast("Please Punch Out before logging out of your active shift.", "error");
@@ -746,8 +759,8 @@
       }
       clearInterval(shiftTimerInterval);
       clearInterval(autoPingInterval);
-      saveSession(null);
-      restoreSession();
+      await saveSession(null);
+      await restoreSession();
       showToast("Logged out successfully.");
     }
 
@@ -767,7 +780,7 @@
         usersCache = await getAllFromStore(STORE_USERS);
         logsCache = await getAllFromStore(STORE_LOGS);
       } catch (err) {
-        // Fallback if IndexedDB is unavailable in restricted context
+        // Fallback to hydrated memory caches
       }
 
       if (!session) {
@@ -852,7 +865,7 @@
           lastLng: coords.lng,
           cumulativeKm: 0
         };
-        saveSession(session);
+        await saveSession(session);
 
         await recordTrackingEvent("PUNCH_IN", now, coords, 0, 0, note);
         document.getElementById("visitNoteInput").value = "";
@@ -884,7 +897,7 @@
         session.activeShift.cumulativeKm += legKm;
         session.activeShift.lastLat = coords.lat;
         session.activeShift.lastLng = coords.lng;
-        saveSession(session);
+        await saveSession(session);
 
         const noteInput = document.getElementById("visitNoteInput");
         const note = isAuto ? "Auto 30-min Ping" : (noteInput.value.trim() || "Field Visit Checkpoint");
@@ -930,7 +943,7 @@
         clearInterval(shiftTimerInterval);
         clearInterval(autoPingInterval);
         session.activeShift = null;
-        saveSession(session);
+        await saveSession(session);
 
         document.getElementById("visitNoteInput").value = "";
         setEmployeeShiftActiveUI(false);
@@ -1059,15 +1072,14 @@
     }
 
     // ==================== ADMIN DASHBOARD & ANALYTICS ====================
-    function updateFuelRate() {
+    async function updateFuelRate() {
       const val = parseFloat(document.getElementById("adminFuelRateInput").value);
       if (isNaN(val) || val < 0) {
         showToast("Enter a valid positive fuel rate.", "error");
         return;
       }
-      const cfg = getConfig();
-      cfg.fuelRatePerKm = val;
-      saveConfig(cfg);
+      const cfg = { ...getConfig(), fuelRatePerKm: val };
+      await saveConfig(cfg);
       renderAdminDashboard();
       showToast(`Fuel allowance rate updated to ₹${val.toFixed(2)}/km.`, "success");
     }
@@ -1078,13 +1090,13 @@
       const cfg = getConfig();
       const users = getUsers();
 
-      // Render Saved Employee Accounts Directory
+      // Render Saved Employee Accounts Directory with Add & Delete Controls
       const usersBody = document.getElementById("adminUsersTableBody");
       document.getElementById("adminEmployeeCountBadge").textContent = `${users.length} ${users.length === 1 ? "User" : "Users"}`;
       document.getElementById("adminStatEmployees").textContent = users.length;
 
       if (users.length === 0) {
-        usersBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-neutral-400 text-xs">No registered employee accounts in IndexedDB yet.</td></tr>`;
+        usersBody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-neutral-400 text-xs">No registered employee accounts in IndexedDB yet. Create one using the form above.</td></tr>`;
       } else {
         usersBody.innerHTML = users.map((u) => `
           <tr class="hover:bg-neutral-50 transition-colors">
@@ -1092,12 +1104,18 @@
             <td class="py-3 px-4 font-semibold text-neutral-900">${escapeHtml(u.empName)}</td>
             <td class="py-3 px-4 text-neutral-600">${escapeHtml(u.phone || "-")}</td>
             <td class="py-3 px-4 text-neutral-700">${escapeHtml(u.zone || "-")}</td>
+            <td class="py-3 px-4 font-mono text-xs text-neutral-700">${escapeHtml(u.pin || "-")}</td>
             <td class="py-3 px-4">
               <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${u.isDemo ? "bg-neutral-200 text-neutral-800" : "bg-neutral-950 text-white"}">
-                ${u.isDemo ? "DEMO USER" : "UNIQUE ACCOUNT"}
+                ${u.isDemo ? "DEMO USER" : "ADMIN CREATED"}
               </span>
             </td>
             <td class="py-3 px-4 text-neutral-500 text-xs">${u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "-"}</td>
+            <td class="py-3 px-4 text-right">
+              <button type="button" onclick="handleAdminDeleteEmployee('${escapeHtml(u.empId)}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-neutral-950 text-neutral-900 hover:text-white border border-neutral-300 text-xs font-bold transition">
+                Delete
+              </button>
+            </td>
           </tr>
         `).join("");
       }
